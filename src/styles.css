@@ -424,8 +424,8 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 6px; border: 1px solid var(--li
 .fl-fill2 { fill: var(--panel-2); }
 .fl-slot { fill: none; stroke: var(--line-2); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .fl-ring { fill: none; stroke-width: 3; opacity: 0; }
-.fl-t { font-size: 15px; font-weight: 700; fill: var(--ink); }
-.fl-s { font-size: 12.5px; font-weight: 500; fill: var(--soft); }
+.fl-t { font-size: 15.5px; font-weight: 700; fill: var(--ink); }
+.fl-s { font-size: 13px; font-weight: 500; fill: var(--soft); }
 .fl-gl, .fl-mono, .fl-off, .fl-cell, .fl-th, .fl-td { font-family: var(--mono); }
 .fl-mono { fill: var(--soft); font-weight: 600; }
 .fl-off { font-size: 10.5px; fill: var(--mute); }
@@ -454,6 +454,6 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 6px; border: 1px solid var(--li
 .fl-legend { fill: var(--paper); stroke: var(--line); }
 .fl-leg { font-size: 12.5px; font-weight: 600; fill: var(--soft); }
 .fl-note { fill: var(--paper); stroke-width: 2; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12)); }
-.fl-nt { font-size: 13.5px; font-weight: 600; fill: var(--ink); text-anchor: middle; }
+.fl-nt { font-size: 14px; font-weight: 600; fill: var(--ink); text-anchor: middle; }
 .fl-node, .fl-group, .fl-link { transition: opacity 0.35s; }
 @media (prefers-reduced-motion: reduce) { .fl-link.act .fl-flow { animation: none; } }

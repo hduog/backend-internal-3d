@@ -1,5 +1,5 @@
 // Bài Kafka producer dạng sơ đồ luồng: mỗi cảnh một ý, từ vấn đề thật tới cơ chế, lỗi hay gặp và cách sửa.
-import { hide, show } from './util.js';
+import { hide, merge, show } from './util.js';
 
 const INNER = ['prod', 'acc', 'code', 'ser', 'part', 'b0', 'b1', 'b2', 'sender', 'bk', 'p0', 'p1', 'p2', 'i1', 'i2', 'i3', 'i4', 'i5', 'j0', 'j1', 'j2', 's1', 'w0', 'w1', 'w2'];
 const OUTER = ['web', 'order', 'mail', 'stock', 'stat', 'l0', 'l1', 'l2', 'l3', 'k0', 'k1', 'k2', 'k3'];
@@ -23,9 +23,9 @@ export const kafkaProducer = {
     // toàn cảnh
     { id: 'web', icon: 'client', x: 92, y: 262, t: 'Khách đặt hàng' },
     { id: 'order', icon: 'server', x: 300, y: 262, t: 'Dịch vụ đơn hàng' },
-    { id: 'mail', icon: 'box', g: 'mail', tint: '#2f6fd0', x: 800, y: 150, t: 'Dịch vụ email', w: 170 },
-    { id: 'stock', icon: 'box', g: 'box', tint: '#c0773f', x: 800, y: 262, t: 'Dịch vụ kho', w: 170 },
-    { id: 'stat', icon: 'box', g: 'rows', tint: '#7c55c9', x: 800, y: 374, t: 'Dịch vụ thống kê', w: 170 },
+    { id: 'mail', icon: 'box', g: 'mail', tint: '#2f6fd0', x: 800, y: 150, t: 'Dịch vụ email', w: 200 },
+    { id: 'stock', icon: 'box', g: 'box', tint: '#c0773f', x: 800, y: 262, t: 'Dịch vụ kho', w: 200 },
+    { id: 'stat', icon: 'box', g: 'rows', tint: '#7c55c9', x: 800, y: 374, t: 'Dịch vụ thống kê', w: 200 },
     // bên trong producer
     { id: 'code', icon: 'box', g: 'code', x: 138, y: 170, t: 'Code của bạn', s: 'producer.send(đơn)', w: 182, o: 0 },
     { id: 'ser', icon: 'box', g: 'bytes', x: 138, y: 278, t: 'Serializer', s: 'đối tượng → byte', w: 182, o: 0 },
@@ -33,7 +33,7 @@ export const kafkaProducer = {
     { id: 'b0', icon: 'batch', x: 371, y: 186, t: 'lô P0', cap: 4, n: 0, o: 0 },
     { id: 'b1', icon: 'batch', x: 371, y: 278, t: 'lô P1', cap: 4, n: 0, o: 0 },
     { id: 'b2', icon: 'batch', x: 371, y: 370, t: 'lô P2', cap: 4, n: 0, o: 0 },
-    { id: 'sender', icon: 'box', g: 'send', x: 540, y: 278, t: 'Sender', s: 'luồng gửi', w: 118, h: 70, o: 0 },
+    { id: 'sender', icon: 'box', g: 'send', x: 545, y: 278, t: 'Sender', s: 'luồng gửi', w: 128, h: 70, o: 0 },
     // broker
     { id: 'bk', icon: 'server', tint: '#0e8f9e', x: 530, y: 262, t: 'Kafka', s: 'topic đơn hàng', o: 0 },
     { id: 'p0', icon: 'log', x: 862, y: 186, t: 'P0', cap: 4, items: [], o: 0 },
@@ -63,7 +63,7 @@ export const kafkaProducer = {
     { id: 'j0', a: 'b0', b: 'sender', k: 'msg', o: 0 },
     { id: 'j1', a: 'b1', b: 'sender', k: 'msg', o: 0 },
     { id: 'j2', a: 'b2', b: 'sender', k: 'msg', o: 0 },
-    { id: 's1', a: 'sender', b: 'bk', k: 'req', t: 'ProduceRequest', lo: -26, o: 0 },
+    { id: 's1', a: 'sender', b: 'bk', k: 'req', o: 0 },
     { id: 'w0', a: 'bk', b: 'p0', k: 'data', o: 0 },
     { id: 'w1', a: 'bk', b: 'p1', k: 'data', o: 0 },
     { id: 'w2', a: 'bk', b: 'p2', k: 'data', o: 0 },
@@ -88,19 +88,17 @@ export const kafkaProducer = {
         { a: 'order', b: 'stat', k: 'req', n: 4 },
         { a: 'order', b: 'web', k: 'err', t: 'khách vẫn chờ…', d: 600 },
       ],
-      note: [{ at: 'stock', t: 'Một nơi chậm, cả đơn hàng chậm theo', tone: 'bad', dx: -150, dy: 0, max: 20 }],
+      note: [{ at: 'stock', t: 'Một nơi chậm, cả đơn hàng chậm theo', tone: 'bad', dx: -260, dy: 150, max: 22 }],
     },
     {
       name: 'Bưu cục Kafka',
       tag: 'Ví von',
       head: 'Kafka giống một bưu cục',
       say: 'Cách làm quen thuộc là đặt Kafka ở giữa, giống một bưu cục. Dịch vụ đơn hàng chỉ việc gửi một lá thư, gọi là sự kiện, rồi trả lời khách ngay. Các dịch vụ kia tự đến lấy thư theo tốc độ của mình. Phần gửi thư nằm trong dịch vụ đơn hàng, gọi là producer, và bài này mở nó ra xem bên trong.',
-      set: {
-        ...hide('l1', 'l2', 'l3'),
-        ...show('bk', 'k0', 'k1', 'k2', 'k3'),
+      set: merge(hide('l1', 'l2', 'l3'), show('bk', 'k0', 'k1', 'k2', 'k3'), {
         stock: { st: 'warn', b: 'chậm cũng không sao' },
         order: { b: 'producer' },
-      },
+      }),
       go: [
         { a: 'web', b: 'order', k: 'req', t: 'đặt hàng', n: 1 },
         { a: 'order', b: 'bk', k: 'msg', t: 'đơn #42 đã tạo', n: 2 },
@@ -109,25 +107,23 @@ export const kafkaProducer = {
         { a: 'bk', b: 'stat', k: 'msg', with: true },
         { a: 'bk', b: 'stock', k: 'msg', d: 500 },
       ],
-      note: [{ at: 'order', t: 'Gửi xong sự kiện là trả lời khách ngay', tone: 'ok', dy: -118 }],
+      note: [{ at: 'order', t: 'Gửi xong sự kiện là trả lời khách ngay', tone: 'ok', dx: -60, dy: -118 }],
     },
     {
       name: 'send() làm gì',
       tag: 'Cơ chế',
       head: 'Gọi send() không gửi ngay qua mạng',
       say: 'Điều đầu tiên nhiều người hiểu sai: gọi send không gửi ngay qua mạng. Bản ghi đi qua serializer để biến đối tượng thành mảng byte, rồi tới partitioner để chọn partition, tức là chọn ngăn nó sẽ vào. Sau đó send trả về luôn, việc gửi thật do một luồng khác lo.',
-      set: {
-        ...hide(...OUTER, 'k0'),
-        ...show('prod', 'acc', 'bkf', 'code', 'ser', 'part', 'b0', 'b1', 'b2', 'sender', 'p0', 'p1', 'p2', 'i1', 'i2', 'i3', 'i4', 'i5', 'j0', 'j1', 'j2', 's1', 'w0', 'w1', 'w2'),
+      set: merge(hide(...OUTER, 'k0'), show('prod', 'acc', 'bkf', 'code', 'ser', 'part', 'b0', 'b1', 'b2', 'sender', 'p0', 'p1', 'p2', 'i1', 'i2', 'i3', 'i4', 'i5', 'j0', 'j1', 'j2', 's1', 'w0', 'w1', 'w2'), {
         bk: { x: 704, y: 278, t: 'Broker', s: 'leader của P0–P2' },
         stock: { st: undefined, b: undefined },
         order: { b: undefined },
-      },
+      }),
       go: [
         { a: 'code', b: 'ser', k: 'msg', t: '{đơn 42}', n: 1 },
         { a: 'ser', b: 'part', k: 'msg', t: '0x7b22…', n: 2 },
       ],
-      note: [{ at: 'code', t: 'send() trả về ngay, chưa có gì đi qua mạng', tone: 'info', dx: 230, dy: -6, max: 22 }],
+      note: [{ at: 'sender', t: 'Chỉ luồng này mới gửi qua mạng', tone: 'info', dy: -112, max: 17 }],
     },
     {
       name: 'Có key',
@@ -197,7 +193,7 @@ export const kafkaProducer = {
       tag: 'Cơ chế',
       head: 'acks: chờ bao nhiêu bản sao rồi mới báo xong',
       say: 'Phản hồi về lúc nào do cấu hình acks quyết định. acks bằng 0: không chờ gì cả. acks bằng 1: leader ghi xong là báo. acks bằng all: chờ các bản sao đang đồng bộ chép xong mới báo. Dữ liệu như đơn hàng thì dùng all.',
-      set: { ...hide('p0', 'p1', 'p2', 'w0', 'w1', 'w2'), ...show('rep1', 'rep2', 'r1', 'r2'), bk: { s: 'leader của P1' } },
+      set: merge(hide('p0', 'p1', 'p2', 'w0', 'w1', 'w2'), show('rep1', 'rep2', 'r1', 'r2'), { bk: { s: 'leader của P1' } }),
       go: [
         { a: 'sender', b: 'bk', k: 'req', t: 'trả tiền #42', n: 1, no: 30 },
         { a: 'bk', b: 'rep1', k: 'data', n: 2 },
@@ -211,12 +207,10 @@ export const kafkaProducer = {
       tag: 'Lỗi hay gặp',
       head: 'Mất phản hồi, gửi lại, thế là ghi hai lần',
       say: 'Giờ tới lỗi hay gặp nhất. Broker đã ghi sự kiện trả tiền, nhưng phản hồi bị mất trên đường về. Producer chờ quá hạn, tưởng là thất bại nên gửi lại. Broker ghi thêm lần nữa, và khách nhận hai email báo đã trả tiền.',
-      set: {
-        ...show('p0', 'p1', 'p2', 'w0', 'w1', 'w2'),
-        ...hide('rep1', 'rep2', 'r1', 'r2'),
+      set: merge(show('p0', 'p1', 'p2', 'w0', 'w1', 'w2'), hide('rep1', 'rep2', 'r1', 'r2'), {
         bk: { s: 'leader của P0–P2' },
         p1: { items: ['tạo', 'trả', { v: 'trả', tone: 'bad' }] },
-      },
+      }),
       focus: ['sender', 'bk', 'p1'],
       go: [
         { a: 'sender', b: 'bk', k: 'req', t: 'trả tiền', n: 1, no: 30 },
@@ -284,16 +278,14 @@ export const kafkaProducer = {
       tag: 'Lỗi hay gặp',
       head: 'Ghi database rồi mới gửi Kafka',
       say: 'Một cái bẫy nữa nằm ngoài producer. Code ghi đơn vào database xong mới gọi send. Nếu ứng dụng chết giữa hai bước, hoặc send lỗi, thì database có đơn mà Kafka không có sự kiện, và kho không bao giờ biết. Lỗi này gọi là ghi hai nơi.',
-      set: {
-        ...hide(...INNER, 'bkf'),
-        ...show('order', 'bk', 'db', 'd1', 'k0', 'stock', 'k2'),
+      set: merge(hide(...INNER, 'bkf'), show('order', 'bk', 'db', 'd1', 'k0', 'stock', 'k2'), {
         order: { x: 150, y: 262, b: undefined },
         bk: { x: 640, y: 262, t: 'Kafka', s: 'topic đơn hàng' },
         stock: { x: 850, y: 262, st: 'bad', b: 'không biết có đơn' },
         sender: { st: undefined },
         p1: { st: undefined },
         db: { st: 'ok' },
-      },
+      }),
       go: [
         { a: 'order', b: 'db', k: 'req', t: 'INSERT đơn #42', n: 1 },
         { a: 'order', b: 'db', k: 'res', t: 'đã lưu', back: true },
@@ -306,7 +298,7 @@ export const kafkaProducer = {
       tag: 'Cách sửa',
       head: 'CDC: đọc nhật ký của database rồi tự gửi',
       say: 'Một cách sửa phổ biến là CDC. Công cụ như Debezium đọc nhật ký thay đổi của database, tức binlog của MySQL hay WAL của PostgreSQL, rồi tự đóng vai producer. Database đã ghi thì chắc chắn sẽ có sự kiện.',
-      set: { ...hide('k0'), ...show('cdc', 'c1', 'c2'), stock: { st: 'ok', b: undefined }, db: { st: undefined } },
+      set: merge(hide('k0'), show('cdc', 'c1', 'c2'), { stock: { st: 'ok', b: undefined }, db: { st: undefined } }),
       go: [
         { a: 'order', b: 'db', k: 'req', t: 'INSERT đơn #42', n: 1 },
         { a: 'db', b: 'cdc', k: 'data', t: 'dòng mới', n: 2 },
@@ -320,13 +312,11 @@ export const kafkaProducer = {
       tag: 'Tóm lại',
       head: 'Ba điều nên nhớ về producer',
       say: 'Tóm lại ba điều. Dùng mã đối tượng làm key khi cần giữ thứ tự. Chỉnh batch.size và linger.ms để gom lô. Và giữ acks bằng all cùng idempotence để không mất, không trùng.',
-      set: {
-        ...hide('order', 'db', 'cdc', 'c1', 'c2', 'd1', 'stock', 'k2'),
-        ...show(...INNER, 'bkf'),
+      set: merge(hide('order', 'db', 'cdc', 'c1', 'c2', 'd1', 'stock', 'k2'), show(...INNER, 'bkf'), {
         bk: { x: 704, y: 278, t: 'Broker', s: 'leader của P0–P2' },
         stock: { x: 800, y: 262, st: undefined },
         sender: { b: undefined },
-      },
+      }),
       note: [
         { at: 'part', t: 'Key = mã đơn hàng: giữ thứ tự', tone: 'ok', dx: 0, dy: 0, max: 18, line: false },
         { at: 'acc', t: 'batch.size + linger.ms: gom lô', tone: 'ok', dx: 0, dy: 214, max: 34, line: false },

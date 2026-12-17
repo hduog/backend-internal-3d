@@ -493,7 +493,7 @@ export default function Lesson({ id, startStep, done, markDone, pathId, set, upd
             <span>
               Cảnh {step + 1} / {n}
             </span>
-            <span className="kind">{kind(step, n)}</span>
+            <span className="kind">{(L.steps[step].tag || kind(step, n))}</span>
           </div>
           <h2>{titles[step]}</h2>
           <p>{L.steps[step].say}</p>

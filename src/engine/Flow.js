@@ -623,7 +623,8 @@ export class Flow {
       if (label) txt(grp, -pw / 2 + 28, 4.5, label, 'fl-pkt');
       if (q.n) {
         const M = L ? L.it.geo || G : G;
-        const off = q.no === undefined ? 20 : q.no;
+        const against = (L ? L.rev : false) !== !!q.back;
+        const off = q.no === undefined ? (against ? -20 : 20) : q.no;
         const bx = M.mid[0] - M.nx * off, by = M.mid[1] - M.ny * off;
         const bg = el('g', { class: 'fl-num' }, this.gBadge);
         el('circle', { cx: bx, cy: by, r: 12, fill: KINDS[kind].c }, bg);
