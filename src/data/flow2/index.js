@@ -18,5 +18,8 @@ import { migrationFk } from './migrationFk.js';
 import { rateLimitRedis } from './rateLimitRedis.js';
 import { fulltextSearch } from './fulltextSearch.js';
 import { pagination } from './pagination.js';
+import { kafkaConsumer } from './kafkaConsumer.js';
+import { kafkaStreams } from './kafkaStreams.js';
+import { outboxExactlyOnce } from './outboxExactlyOnce.js';
 
-export const NEW_LESSONS = [deadlockOneRow, optimisticPessimistic, pgLockUpdate, longTransaction, walReplication, onlineDdl, afterIndex, luaRedis, oomCode, isolationLevel, ticketBooking, refreshRotation, tokenStorage, threadModel, dbFiles, migrationFk, rateLimitRedis, fulltextSearch, pagination];
+export const NEW_LESSONS = [deadlockOneRow, optimisticPessimistic, pgLockUpdate, longTransaction, walReplication, onlineDdl, afterIndex, luaRedis, oomCode, isolationLevel, ticketBooking, refreshRotation, tokenStorage, threadModel, dbFiles, migrationFk, rateLimitRedis, fulltextSearch, pagination, kafkaConsumer, kafkaStreams, outboxExactlyOnce];

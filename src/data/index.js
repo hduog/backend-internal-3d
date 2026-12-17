@@ -59,19 +59,17 @@ export const PATHS = [
     id: 'di-lam-1-2-nam',
     name: 'Đi làm 1–2 năm',
     note: 'Đi sâu vào database bạn dùng hằng ngày, xử lý dữ liệu lớn, rồi Kafka.',
-    ids: ['chon-kieu-id', 'btree-clustered', 'index-mysql', 'index-postgres', 'lac-quan-bi-quan', 'isolation-level', 'deadlock-mot-dong', 'pg-khoa-update', 'long-transaction', 'dat-ve-don-hang', 'lua-redis', 'chan-spam-redis', 'sau-khi-index', 'phan-trang-thu-tu', 'fulltext-elasticsearch', 'sync-sang-async', 'thread-event-loop', 'export-5-trieu-dong', 'oom-code', 'online-ddl', 'migration-khoa-ngoai', 'kafka-broker', 'kafka-producer', 'kafka-work-queue'],
+    ids: ['chon-kieu-id', 'btree-clustered', 'index-mysql', 'index-postgres', 'lac-quan-bi-quan', 'isolation-level', 'deadlock-mot-dong', 'pg-khoa-update', 'long-transaction', 'dat-ve-don-hang', 'lua-redis', 'chan-spam-redis', 'sau-khi-index', 'phan-trang-thu-tu', 'fulltext-elasticsearch', 'sync-sang-async', 'thread-event-loop', 'export-5-trieu-dong', 'oom-code', 'online-ddl', 'migration-khoa-ngoai', 'kafka-broker', 'kafka-producer', 'kafka-work-queue', 'kafka-consumer', 'kafka-streams', 'outbox-exactly-once'],
   },
   {
     id: 'hieu-ben-duoi',
     name: 'Muốn hiểu bên dưới',
     note: 'Cấu trúc lưu trữ của MySQL và PostgreSQL, rồi Kafka từ broker trở ra.',
-    ids: ['btree-clustered', 'heap-vacuum', 'file-noi-bo-db', 'wal-replication', 'isolation-level', 'pg-khoa-update', 'deadlock-mot-dong', 'long-transaction', 'chon-kieu-id', 'index-postgres', 'thread-event-loop', 'kafka-broker', 'kafka-producer', 'kafka-work-queue'],
+    ids: ['btree-clustered', 'heap-vacuum', 'file-noi-bo-db', 'wal-replication', 'isolation-level', 'pg-khoa-update', 'deadlock-mot-dong', 'long-transaction', 'chon-kieu-id', 'index-postgres', 'thread-event-loop', 'kafka-broker', 'kafka-producer', 'kafka-work-queue', 'kafka-consumer', 'kafka-streams', 'outbox-exactly-once'],
   },
 ];
 
-export const UPCOMING = [
-  { g: 'Kafka nâng cao', items: ['Kafka consumer', 'Kafka Streams', 'Outbox và exactly-once'] },
-];
+export const UPCOMING = [];
 
 // Trạng thái tích luỹ của cảnh sau từng bước
 export function states(L) {

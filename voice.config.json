@@ -32,7 +32,10 @@
     "migration-khoa-ngoai",
     "chan-spam-redis",
     "fulltext-elasticsearch",
-    "phan-trang-thu-tu"
+    "phan-trang-thu-tu",
+    "kafka-consumer",
+    "kafka-streams",
+    "outbox-exactly-once"
   ],
   "model": "eleven_flash_v2_5"
 }
