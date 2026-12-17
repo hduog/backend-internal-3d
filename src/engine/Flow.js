@@ -536,7 +536,8 @@ export class Flow {
       const head = sc.head || '';
       const hw = head.length * 8.6 + 26;
       const total = tagW + (sc.tag ? 8 : 0) + hw;
-      let x = W / 2 - total / 2;
+      // chừa chỗ cho nút trạng thái (trái) và nút phóng to (phải) nằm đè lên khung
+      let x = Math.min(Math.max(W / 2 - total / 2, 236), 890 - total);
       const y = 22;
       if (sc.tag) {
         el('rect', { x, y, width: tagW, height: 30, rx: 15, fill: tc }, g);

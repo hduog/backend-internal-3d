@@ -269,8 +269,8 @@ export const kafkaProducer = {
       set: { sender: { b: undefined, st: 'warn' }, bk: { st: undefined, b: undefined }, p1: { st: 'warn' } },
       note: [
         { at: [866, 430], t: 'Bên đọc thấy trùng hoặc sai thứ tự', tone: 'warn', dy: 0, line: false, max: 22 },
-        { at: 'sender', t: 'Cấu hình thật: acks, enable.idempotence', tone: 'info', dx: -150, dy: -150, max: 22 },
-        { at: 'part', t: 'Chỉ số record-retry-rate tăng là cảnh báo sớm', tone: 'info', dx: 0, dy: 0, max: 18, line: false },
+        { at: 'sender', t: 'Cấu hình thật: acks, enable.idempotence', tone: 'info', dx: 60, dy: -98, max: 20 },
+        { at: [560, 420], t: 'record-retry-rate tăng: cảnh báo sớm', tone: 'info', dy: 0, max: 20, line: false },
       ],
     },
     {
@@ -280,8 +280,8 @@ export const kafkaProducer = {
       say: 'Một cái bẫy nữa nằm ngoài producer. Code ghi đơn vào database xong mới gọi send. Nếu ứng dụng chết giữa hai bước, hoặc send lỗi, thì database có đơn mà Kafka không có sự kiện, và kho không bao giờ biết. Lỗi này gọi là ghi hai nơi.',
       set: merge(hide(...INNER, 'bkf'), show('order', 'bk', 'db', 'd1', 'k0', 'stock', 'k2'), {
         order: { x: 150, y: 262, b: undefined },
-        bk: { x: 640, y: 262, t: 'Kafka', s: 'topic đơn hàng' },
-        stock: { x: 850, y: 262, st: 'bad', b: 'không biết có đơn' },
+        bk: { x: 590, y: 262, t: 'Kafka', s: 'topic đơn hàng' },
+        stock: { x: 815, y: 262, w: 176, st: 'bad', b: 'không biết có đơn' },
         sender: { st: undefined },
         p1: { st: undefined },
         db: { st: 'ok' },
@@ -314,11 +314,11 @@ export const kafkaProducer = {
       say: 'Tóm lại ba điều. Dùng mã đối tượng làm key khi cần giữ thứ tự. Chỉnh batch.size và linger.ms để gom lô. Và giữ acks bằng all cùng idempotence để không mất, không trùng.',
       set: merge(hide('order', 'db', 'cdc', 'c1', 'c2', 'd1', 'stock', 'k2'), show(...INNER, 'bkf'), {
         bk: { x: 704, y: 278, t: 'Broker', s: 'leader của P0–P2' },
-        stock: { x: 800, y: 262, st: undefined },
+        stock: { x: 800, y: 262, w: 200, st: undefined },
         sender: { b: undefined },
+        part: { st: 'ok', b: 'key = mã đơn: giữ thứ tự' },
       }),
       note: [
-        { at: 'part', t: 'Key = mã đơn hàng: giữ thứ tự', tone: 'ok', dx: 0, dy: 0, max: 18, line: false },
         { at: [560, 420], t: 'batch.size + linger.ms: gom lô', tone: 'ok', dy: 0, max: 20, line: false },
         { at: 'bk', t: 'acks=all + idempotence: không mất, không trùng', tone: 'ok', dx: 0, dy: 140, max: 24 },
       ],
