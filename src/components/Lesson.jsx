@@ -145,7 +145,7 @@ function Menu({ set, upd, hasFile, voiceName, onClose }) {
     };
   }, [onClose]);
   const voices = [
-    ['auto', hasFile ? 'Giọng ElevenLabs' : 'Tự động'],
+    ['auto', hasFile ? 'Giọng tạo sẵn' : 'Tự động'],
     ['browser', 'Giọng trình duyệt'],
     ['off', 'Tắt, chỉ phụ đề'],
   ];
@@ -299,13 +299,13 @@ export default function Lesson({ id, startStep, done, markDone, pathId, set, upd
 
   const voiceName = hasFile
     ? set.voice === 'auto'
-      ? `Đang dùng giọng ${man.voice?.name || 'ElevenLabs'} đã tạo sẵn.`
-      : 'Bài này có sẵn giọng ElevenLabs, chọn "Giọng ElevenLabs" để nghe.'
+      ? `Đang dùng giọng ${man.voice?.name || 'tạo sẵn'} đã tạo sẵn.`
+      : 'Bài này có sẵn giọng tạo sẵn, chọn "Giọng tạo sẵn" để nghe.'
     : voice
-      ? `Bài này chưa có file giọng ElevenLabs, đang dùng giọng ${voice.name} của trình duyệt.`
+      ? `Bài này chưa có file giọng tạo sẵn, đang dùng giọng ${voice.name} của trình duyệt.`
       : hasSpeech()
-        ? 'Bài này chưa có file giọng ElevenLabs và máy chưa có giọng tiếng Việt, nên chạy bằng phụ đề.'
-        : 'Bài này chưa có file giọng ElevenLabs, nên chạy bằng phụ đề.';
+        ? 'Bài này chưa có file giọng tạo sẵn và máy chưa có giọng tiếng Việt, nên chạy bằng phụ đề.'
+        : 'Bài này chưa có file giọng tạo sẵn, nên chạy bằng phụ đề.';
 
   const copy = () => {
     navigator.clipboard?.writeText(L.code).then(

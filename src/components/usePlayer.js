@@ -6,7 +6,7 @@ import { sentences, spoken } from '../engine/text.js';
 export const PAD = 700; // khoảng nghỉ sau mỗi cảnh (ms)
 
 // Trình phát bài học: một dòng thời gian ghép từ các cảnh.
-// Có file ElevenLabs thì phát file; chưa có thì dùng giọng trình duyệt hoặc chỉ phụ đề.
+// Có file giọng tạo sẵn thì phát file; chưa có thì dùng giọng trình duyệt hoặc chỉ phụ đề.
 export function usePlayer({ L, sts, engRef, tracks, set, initialStep = 0, onStep, onEnd }) {
   const n = L.steps.length;
 
