@@ -3,9 +3,10 @@ import { moreLessons } from './lessons2.js';
 import { TITLES } from './titles.js';
 import { kafkaProducer } from './flow/kafkaProducer.js';
 import { kafkaBroker } from './flow/kafkaBroker.js';
+import { kafkaWorkQueue } from './flow/kafkaWorkQueue.js';
 
 // Bài đã làm lại dạng sơ đồ luồng thay cho bản cũ (giữ toạ độ trên bản đồ trang chủ)
-const FLOW = Object.fromEntries([kafkaProducer, kafkaBroker].map((l) => [l.id, l]));
+const FLOW = Object.fromEntries([kafkaProducer, kafkaBroker, kafkaWorkQueue].map((l) => [l.id, l]));
 
 export const SOURCE = {
   title: 'Backend Internal: kiến thức phỏng vấn và production mà 2 năm đi làm chưa chắc dạy bạn',
