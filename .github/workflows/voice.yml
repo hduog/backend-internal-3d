@@ -35,6 +35,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Kiểm tra khoá, giọng và credit (không tốn credit)
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_MODEL: ${{ inputs.model }}
+        run: node scripts/voice.mjs --check
       - name: Tạo file thuyết minh
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
@@ -46,8 +51,11 @@ jobs:
           else
             node scripts/voice.mjs --from-config
           fi
+      # Lưu cả khi bước trước lỗi giữa chừng, để không mất các cảnh đã trả credit
       - name: Lưu vào repo
+        if: always()
         run: |
+          [ -d public/audio ] || { echo "Chưa có file nào."; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/audio

@@ -46,10 +46,19 @@ const SETTINGS = { stability: 0.5, similarity_boost: 0.8, style: 0, use_speaker_
 const only = CFG ? new Set(CFG.ready) : opt('only') ? new Set(opt('only').split(',')) : null;
 const lessons = LESSONS.filter((l) => !only || only.has(l.id));
 
+// Trên GitHub Actions, in thêm dạng ::error:: / ::notice:: để lỗi hiện thành chú thích đọc được qua API
+const GHA = !!process.env.GITHUB_ACTIONS;
+const oneLine = (m) => String(m).replace(/\s+/g, ' ').replace(/%/g, '%25');
 function die(msg) {
   console.error('\n✗ ' + msg);
+  if (GHA) console.log('::error::' + oneLine(msg));
   process.exit(1);
 }
+function notice(msg) {
+  console.log(msg);
+  if (GHA) console.log('::notice::' + oneLine(msg));
+}
+process.on('unhandledRejection', (e) => die(e?.message || String(e)));
 
 async function api(path, init = {}) {
   const r = await fetch(API + path, { ...init, headers: { 'xi-api-key': KEY, 'content-type': 'application/json', ...(init.headers || {}) } });
@@ -78,6 +87,16 @@ if (flag('dry')) {
 }
 
 if (!KEY) die('Chưa có biến môi trường ELEVENLABS_API_KEY. Đặt nó trong terminal hoặc trong GitHub Secrets, đừng ghi vào file.');
+
+// ----- kiểm tra khoá và credit, không tốn credit -----
+if (flag('check')) {
+  try {
+    const sub = await (await api('/v1/user/subscription')).json();
+    notice(`Khoá hợp lệ. Gói ${sub.tier}: đã dùng ${sub.character_count}/${sub.character_limit} credit.`);
+  } catch (e) {
+    die(`Không đọc được thông tin tài khoản (${e.status}): ${(e.body || e.message).slice(0, 200)}`);
+  }
+}
 
 // ----- liệt kê giọng -----
 if (flag('list-voices')) {
@@ -146,6 +165,10 @@ try {
   /* chưa có manifest */
 }
 const voiceName = await ensureVoice();
+if (flag('check')) {
+  notice(`Giọng dùng được: ${voiceName}. Mô hình ${MODEL}.`);
+  process.exit(0);
+}
 man.voice = { id: VOICE, name: voiceName };
 man.model = MODEL;
 man.lessons ||= {};
@@ -202,4 +225,4 @@ for (const L of lessons) {
 }
 await mkdir(OUT, { recursive: true });
 await writeFile(MAN, JSON.stringify(man));
-console.log(`\nXong: tạo ${made} cảnh (${spent.toLocaleString('vi-VN')} ký tự), giữ nguyên ${kept} cảnh. Giọng: ${voiceName}, mô hình ${MODEL}.`);
+notice(`Xong: tạo ${made} cảnh (${spent.toLocaleString('vi-VN')} ký tự), giữ nguyên ${kept} cảnh. Giọng: ${voiceName}, mô hình ${MODEL}.`);
