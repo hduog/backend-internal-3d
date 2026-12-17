@@ -45,21 +45,29 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           MODEL_IN: ${{ inputs.model }}
           ONLY: ${{ inputs.only }}
+        shell: bash
         run: |
           if [ -n "$ONLY" ]; then
             ELEVENLABS_MODEL="${MODEL_IN:-$(node -p "require('./voice.config.json').model")}" node scripts/voice.mjs --only="$ONLY"
           else
-            node scripts/voice.mjs --from-config
+            node scripts/voice.mjs --from-config 2>&1 | tee /tmp/voice.log; exit ${PIPESTATUS[0]}
           fi
+      # In 15 dòng cuối của bước trên thành chú thích, để đọc được lỗi mà không cần mở trang Actions
+      - name: Tóm tắt nhật ký
+        if: always()
+        run: |
+          [ -f /tmp/voice.log ] || { echo "::notice::Bước tạo giọng không ghi nhật ký."; exit 0; }
+          tail -n 15 /tmp/voice.log | tr -d '\r' | sed 's/%/%25/g' | while IFS= read -r l; do [ -n "$l" ] && echo "::notice::$l"; done
       # Lưu cả khi bước trước lỗi giữa chừng, để không mất các cảnh đã trả credit
       - name: Lưu vào repo
         if: always()
         run: |
-          [ -d public/audio ] || { echo "Chưa có file nào."; exit 0; }
+          [ -d public/audio ] || { echo "::notice::Lưu: chưa có file nào."; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/audio
           if git diff --cached --quiet; then echo "Không có file mới."; exit 0; fi
           git commit -m "Cập nhật giọng đọc ElevenLabs"
-          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          for i in 1 2 3; do git pull --rebase && git push 2>/tmp/push.err && { echo "::notice::Lưu: đã đẩy file giọng đọc lên repo."; exit 0; }; sleep 5; done
+          echo "::error::Lưu: không đẩy được lên repo. $(tail -n 3 /tmp/push.err 2>/dev/null | tr '\n' ' ')"
           exit 1
