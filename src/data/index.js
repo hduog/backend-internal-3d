@@ -6,9 +6,10 @@ import { kafkaBroker } from './flow/kafkaBroker.js';
 import { kafkaWorkQueue } from './flow/kafkaWorkQueue.js';
 import { syncToAsync } from './flow/syncToAsync.js';
 import { export5m } from './flow/export5m.js';
+import { jwtSession } from './flow/jwtSession.js';
 
 // Bài đã làm lại dạng sơ đồ luồng thay cho bản cũ (giữ toạ độ trên bản đồ trang chủ)
-const FLOW = Object.fromEntries([kafkaProducer, kafkaBroker, kafkaWorkQueue, syncToAsync, export5m].map((l) => [l.id, l]));
+const FLOW = Object.fromEntries([kafkaProducer, kafkaBroker, kafkaWorkQueue, syncToAsync, export5m, jwtSession].map((l) => [l.id, l]));
 
 export const SOURCE = {
   title: 'Backend Internal: kiến thức phỏng vấn và production mà 2 năm đi làm chưa chắc dạy bạn',
