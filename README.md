@@ -1,6 +1,6 @@
 # Backend Internal, xem tận mắt
 
-Trang tự học các chủ đề backend "bên dưới" (cơ sở dữ liệu, bảo mật API, xử lý nền, Kafka). Mỗi bài là một cảnh 3D động có thuyết minh tiếng Việt, hiệu ứng âm thanh, phần ghi nhớ, đoạn code để thử và câu hỏi kiểm tra.
+Trang tự học các chủ đề backend "bên dưới" (cơ sở dữ liệu, bảo mật API, xử lý nền, Kafka). Mỗi bài là một mô hình isometric động chạy như một đoạn video, có trình phát riêng, có thuyết minh tiếng Việt, hiệu ứng âm thanh, phần ghi nhớ, đoạn code để thử và câu hỏi kiểm tra.
 
 Danh sách chủ đề lấy theo dàn ý bài viết [Backend Internal: kiến thức phỏng vấn và production mà 2 năm đi làm chưa chắc dạy bạn](https://zemit.substack.com/p/backend-internal-kien-thuc-phong) của ZemIT. Nội dung bài học được viết lại bằng lời riêng từ kiến thức chung và tài liệu chính thức, không chép từ bài viết trả phí.
 
@@ -24,14 +24,32 @@ Cần Node 18 trở lên.
 
 Trang có 3 lộ trình gợi ý: Mới ra trường, Đi làm 1–2 năm, Muốn hiểu bên dưới. Tiến độ lưu trong trình duyệt (localStorage).
 
-## Thuyết minh
+## Trình phát bài học
 
-Giọng đọc dùng Web Speech API của trình duyệt, chỉ chọn giọng tiếng Việt. Nếu máy chưa có giọng tiếng Việt, bài vẫn chạy với phụ đề tự chuyển cảnh. Microsoft Edge thường có sẵn giọng tiếng Việt; trên Windows, macOS, Android có thể cài thêm trong phần cài đặt ngôn ngữ và giọng nói.
+Mỗi bài có thanh thời gian chia theo cảnh (rê chuột để xem tên cảnh, kéo để tua), phát/dừng, cảnh trước/sau, âm lượng, tốc độ 0,75×–2×, phụ đề, toàn màn hình. Địa chỉ dạng `#/jwt-session/3` mở thẳng cảnh 3 của bài.
 
-Phím tắt: Space hoặc K để phát hoặc dừng, mũi tên trái phải để chuyển cảnh.
+Phím tắt: Space/K phát hoặc dừng, ← → đổi cảnh, J/L lùi hoặc tới 5 giây, 1–9 nhảy tới cảnh, M tắt tiếng, C phụ đề, F toàn màn hình, < > đổi tốc độ, ? xem bảng phím, Ctrl K tìm bài.
+
+## Giọng đọc ElevenLabs
+
+Trang ưu tiên file thuyết minh tạo sẵn bằng ElevenLabs (giọng nam tiếng Việt, mặc định "Huy Le", mô hình `eleven_v3`). Cảnh nào chưa có file thì trang dùng giọng tiếng Việt của trình duyệt, không có thì chỉ chạy phụ đề.
+
+Khoá API **không** nằm trong code hay trên trình duyệt; script đọc nó từ biến môi trường `ELEVENLABS_API_KEY`.
+
+```bash
+npm run voice:dry                          # đếm ký tự (khoảng 12.900), không cần khoá
+ELEVENLABS_API_KEY=... npm run voice       # tạo public/audio/*.mp3 và manifest.json
+ELEVENLABS_API_KEY=... npm run voice -- --list-voices   # xem giọng nam tiếng Việt khác
+ELEVENLABS_VOICE_ID=... ELEVENLABS_MODEL=eleven_flash_v2_5 npm run voice   # đổi giọng, mô hình rẻ hơn
+```
+
+Hoặc chạy trên GitHub: thêm secret `ELEVENLABS_API_KEY` (Settings → Secrets and variables → Actions), rồi vào tab Actions → "Tạo giọng đọc" → Run workflow. Workflow tạo file, lưu vào repo và Vercel tự deploy lại. Lần sau chỉ những cảnh đổi lời mới tốn credit.
+
+Giọng trình duyệt: Microsoft Edge thường có sẵn giọng tiếng Việt; trên Windows, macOS, Android có thể cài thêm trong phần cài đặt ngôn ngữ và giọng nói.
 
 ## Cấu trúc
 
-- `src/engine/`: bộ vẽ 3D (three.js), âm thanh (Web Audio), thuyết minh
-- `src/data/`: nội dung bài học, lộ trình, danh sách sắp có
-- `src/components/`: trang chủ, trang bài học, khung 3D
+- `src/engine/`: bộ vẽ isometric bằng SVG (chạy cả trên máy không có WebGL), âm thanh (Web Audio), giọng đọc
+- `src/data/`: nội dung bài học, tên từng cảnh, lộ trình, danh sách sắp có
+- `src/components/`: khung trang, thanh bên, ô tìm kiếm, trang chủ, trang bài học và trình phát
+- `scripts/voice.mjs`: tạo giọng đọc ElevenLabs

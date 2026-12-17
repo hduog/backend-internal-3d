@@ -1,0 +1,45 @@
+# Tạo giọng đọc ElevenLabs rồi lưu vào repo (Vercel tự deploy lại).
+# Chỉ chạy khi bạn bấm "Run workflow" trong tab Actions. Mỗi lần chạy tốn credit ElevenLabs
+# cho những cảnh chưa có file hoặc đã đổi lời.
+name: Tạo giọng đọc
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: 'Mô hình (eleven_v3 hoặc eleven_flash_v2_5, rẻ hơn khoảng một nửa)'
+        default: eleven_v3
+      voice_id:
+        description: 'Mã giọng (để trống dùng giọng Huy Le)'
+        default: ''
+      only:
+        description: 'Chỉ tạo cho các bài này, cách nhau bằng dấu phẩy (để trống là tất cả)'
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tạo file thuyết minh
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_MODEL: ${{ inputs.model }}
+          ELEVENLABS_VOICE_ID: ${{ inputs.voice_id }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -z "$ELEVENLABS_VOICE_ID" ]; then unset ELEVENLABS_VOICE_ID; fi
+          if [ -n "$ONLY" ]; then node scripts/voice.mjs --only="$ONLY"; else node scripts/voice.mjs; fi
+      - name: Lưu vào repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/audio
+          git diff --cached --quiet || git commit -m "Cập nhật giọng đọc ElevenLabs"
+          git push
