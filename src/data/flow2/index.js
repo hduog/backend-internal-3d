@@ -1,0 +1,6 @@
+// Các bài làm thêm sau 12 bài đầu. Mỗi file tự mang toạ độ bản đồ (map), 12 câu hỏi và phần ứng dụng thực tế.
+import { deadlockOneRow } from './deadlockOneRow.js';
+import { optimisticPessimistic } from './optimisticPessimistic.js';
+import { pgLockUpdate } from './pgLockUpdate.js';
+
+export const NEW_LESSONS = [deadlockOneRow, optimisticPessimistic, pgLockUpdate];

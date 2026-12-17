@@ -20,7 +20,7 @@ function mapDef() {
   LESSONS.forEach((l) => {
     objs.push({ id: 'st-' + l.id, s: 'box', p: [l.map[0], 0.3, l.map[1]], d: [1.1, l.map[2], 1.1], c: MODULES[l.m].color, t: l.title, href: '#/' + l.id });
   });
-  return { ext: [16, 10], plate: false, pad: 0.9, lift: -0.07, objs };
+  return { ext: [24, 16], plate: false, pad: 0.9, lift: -0.07, objs };
 }
 
 const PATH_ICON = { 'moi-ra-truong': 'sparkle', 'di-lam-1-2-nam': 'gearjob', 'hieu-ben-duoi': 'db' };
@@ -65,12 +65,12 @@ export default function Home({ done, pathId, setPathId }) {
       <section className="hero">
         <div className="hero-txt">
           <p className="eyebrow">
-            <Icon n="sparkle" size={15} /> 12 bài · 4 nhóm · có thuyết minh tiếng Việt
+            <Icon n="sparkle" size={15} /> {LESSONS.length} bài · {Object.keys(MODULES).length} nhóm · có thuyết minh tiếng Việt
           </p>
           <h1>
             Backend bên dưới, <em>xem tận mắt</em>
           </h1>
-          <p className="lede">Index, PostgreSQL, JWT, job nền và Kafka, mỗi bài là một mô hình chạy từng cảnh như một đoạn video ngắn. Bấm phát, nghe giảng, kéo để xoay mô hình.</p>
+          <p className="lede">Index, khoá và giao dịch, PostgreSQL, Redis, JWT, job nền và Kafka, mỗi bài là một mô hình chạy từng cảnh như một đoạn video ngắn. Bấm phát, nghe giảng, kéo để xoay mô hình.</p>
         </div>
         <div className="paths" role="radiogroup" aria-label="Chọn lộ trình">
           {PATHS.map((p) => {
@@ -169,6 +169,7 @@ export default function Home({ done, pathId, setPathId }) {
         </div>
       </section>
 
+      {UPCOMING.length > 0 && (
       <section className="sec soon">
         <h2>Sắp có</h2>
         <p className="muted">Các chủ đề còn lại trong mục lục của bài gốc. Mình sẽ làm thêm khi bạn muốn học tới.</p>
@@ -185,6 +186,7 @@ export default function Home({ done, pathId, setPathId }) {
           ))}
         </div>
       </section>
+      )}
 
       <footer className="foot">
         <p>

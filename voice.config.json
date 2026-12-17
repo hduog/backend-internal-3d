@@ -13,7 +13,10 @@
     "btree-clustered",
     "heap-vacuum",
     "index-mysql",
-    "index-postgres"
+    "index-postgres",
+    "deadlock-mot-dong",
+    "lac-quan-bi-quan",
+    "pg-khoa-update"
   ],
   "model": "eleven_flash_v2_5"
 }

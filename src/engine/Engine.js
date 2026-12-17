@@ -12,6 +12,8 @@ export const COL = {
   blue: '#3f7fc4',
   red: '#df5148',
   gray: '#9aa3a8',
+  olive: '#7d8f2e',
+  orange: '#d9822b',
 };
 
 const NS = 'http://www.w3.org/2000/svg';

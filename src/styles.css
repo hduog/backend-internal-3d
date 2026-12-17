@@ -28,6 +28,9 @@
   --mag: #c93a73;
   --blue: #3a74b6;
   --teal: #1a8c7d;
+  --red: #c4463e;
+  --olive: #6f7f2a;
+  --orange: #c9731c;
   --f: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
   --top: 60px;
@@ -61,11 +64,17 @@
   --mag: #ee6d9f;
   --blue: #74a8e3;
   --teal: #4fc5b3;
+  --red: #ef7d74;
+  --olive: #b2c25e;
+  --orange: #eda55a;
 }
 .c-brown { --mc: var(--brown); }
 .c-mag { --mc: var(--mag); }
 .c-blue { --mc: var(--blue); }
 .c-teal { --mc: var(--teal); }
+.c-red { --mc: var(--red); }
+.c-olive { --mc: var(--olive); }
+.c-orange { --mc: var(--orange); }
 
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: calc(var(--top) + 12px); -webkit-text-size-adjust: 100%; }

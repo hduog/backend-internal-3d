@@ -134,4 +134,4 @@ export default function Icon({ n, size = 18, className = '' }) {
   );
 }
 
-export const MOD_ICON = { db: 'db', sec: 'shield', job: 'gearjob', kafka: 'stream' };
+export const MOD_ICON = { db: 'db', lock: 'key', ops: 'gear', sec: 'shield', job: 'gearjob', app: 'target', kafka: 'stream' };
