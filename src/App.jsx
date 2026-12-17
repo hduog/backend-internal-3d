@@ -4,6 +4,7 @@ import Lesson from './components/Lesson.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import Search from './components/Search.jsx';
 import Icon from './components/Icon.jsx';
+import VoiceSamples from './components/VoiceSamples.jsx';
 import { LESSONS, PATHS, byId } from './data/index.js';
 import { useLocal } from './useLocal.js';
 
@@ -11,6 +12,7 @@ import { useLocal } from './useLocal.js';
 const parse = () => {
   const raw = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
   const [id, s] = raw.split('/');
+  if (id === 'giong-mau') return { id: '', step: 0, page: id };
   if (!byId[id]) return { id: '', step: 0 };
   const n = parseInt(s, 10);
   return { id, step: n > 0 ? n - 1 : 0 };
@@ -114,6 +116,8 @@ export default function App() {
         <main className="main">
           {route.id ? (
             <Lesson key={route.id + ':' + route.nav} id={route.id} startStep={route.step} done={done} markDone={markDone} pathId={pathId} set={set} upd={upd} />
+          ) : route.page === 'giong-mau' ? (
+            <VoiceSamples />
           ) : (
             <Home done={done} pathId={pathId} setPathId={setPathId} />
           )}
