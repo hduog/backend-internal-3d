@@ -20,7 +20,7 @@ function mapDef() {
   LESSONS.forEach((l) => {
     objs.push({ id: 'st-' + l.id, s: 'box', p: [l.map[0], 0.3, l.map[1]], d: [1.1, l.map[2], 1.1], c: MODULES[l.m].color, t: l.title, href: '#/' + l.id });
   });
-  return { ext: [16, 9.5], plate: false, shift: 0.42, objs };
+  return { ext: [14.5, 8], plate: false, pad: 0.96, objs };
 }
 
 const PATH_ICON = { 'moi-ra-truong': 'sparkle', 'di-lam-1-2-nam': 'gearjob', 'hieu-ben-duoi': 'db' };

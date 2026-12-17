@@ -408,3 +408,9 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 6px; border: 1px solid var(--li
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* nhãn trên bản đồ trang chủ: chỉ số thứ tự, rê chuột mới hiện tên bài */
+.map .lab .full { display: none; }
+.map .lab.link:hover .full, .map .lab.link:focus-visible .full { display: inline; }
+.map .lab { padding: 3px 7px; min-width: 24px; text-align: center; }
+.map .lab.off { font-size: 10px; padding: 1px 5px; }
