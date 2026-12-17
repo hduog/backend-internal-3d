@@ -94,7 +94,8 @@ if (flag('check')) {
     const sub = await (await api('/v1/user/subscription')).json();
     notice(`Khoá hợp lệ. Gói ${sub.tier}: đã dùng ${sub.character_count}/${sub.character_limit} credit.`);
   } catch (e) {
-    die(`Không đọc được thông tin tài khoản (${e.status}): ${(e.body || e.message).slice(0, 200)}`);
+    if (e.status !== 401) die(`Không đọc được thông tin tài khoản (${e.status}): ${(e.body || e.message).slice(0, 200)}`);
+    notice(`Không xem được số credit: khoá thiếu quyền đọc tài khoản (user_read). Vẫn thử tiếp.`);
   }
 }
 
@@ -113,7 +114,7 @@ async function ensureVoice() {
     const v = await r.json();
     return v.name || VOICE_NAME || VOICE;
   } catch (e) {
-    if (e.status === 401) die('Khoá API không hợp lệ hoặc thiếu quyền (401). Kiểm tra lại ELEVENLABS_API_KEY.');
+    if (e.status === 401) die(`Khoá API bị từ chối khi đọc giọng (401): ${(e.body || '').slice(0, 220)}`);
     if (e.status !== 404 && e.status !== 400) throw e;
   }
   // chưa có: tìm trong thư viện chung và thêm vào tài khoản
@@ -204,7 +205,7 @@ for (const L of lessons) {
         j = await r.json();
         break;
       } catch (e) {
-        if (e.status === 401) die('Khoá API không hợp lệ (401).');
+        if (e.status === 401) die(`Khoá API bị từ chối khi tạo giọng (401): ${(e.body || '').slice(0, 220)}`);
         if (e.status === 402 || /quota|credits/i.test(e.body || '')) die('Tài khoản ElevenLabs đã hết credit hoặc cần gói trả phí cho việc này. Những cảnh đã tạo vẫn được giữ.');
         if (tryNo >= 3 || (e.status && e.status < 429)) die(e.message);
         await new Promise((ok) => setTimeout(ok, 2000 * tryNo));
