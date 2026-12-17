@@ -13,5 +13,7 @@ import { ticketBooking } from './ticketBooking.js';
 import { refreshRotation } from './refreshRotation.js';
 import { tokenStorage } from './tokenStorage.js';
 import { threadModel } from './threadModel.js';
+import { dbFiles } from './dbFiles.js';
+import { migrationFk } from './migrationFk.js';
 
-export const NEW_LESSONS = [deadlockOneRow, optimisticPessimistic, pgLockUpdate, longTransaction, walReplication, onlineDdl, afterIndex, luaRedis, oomCode, isolationLevel, ticketBooking, refreshRotation, tokenStorage, threadModel];
+export const NEW_LESSONS = [deadlockOneRow, optimisticPessimistic, pgLockUpdate, longTransaction, walReplication, onlineDdl, afterIndex, luaRedis, oomCode, isolationLevel, ticketBooking, refreshRotation, tokenStorage, threadModel, dbFiles, migrationFk];

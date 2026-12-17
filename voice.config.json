@@ -27,7 +27,9 @@
     "dat-ve-don-hang",
     "refresh-rotation",
     "luu-token-client",
-    "thread-event-loop"
+    "thread-event-loop",
+    "file-noi-bo-db",
+    "migration-khoa-ngoai"
   ],
   "model": "eleven_flash_v2_5"
 }
