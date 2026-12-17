@@ -20,7 +20,9 @@
     "long-transaction",
     "wal-replication",
     "online-ddl",
-    "sau-khi-index"
+    "sau-khi-index",
+    "lua-redis",
+    "oom-code"
   ],
   "model": "eleven_flash_v2_5"
 }

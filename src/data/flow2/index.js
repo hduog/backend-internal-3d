@@ -6,5 +6,7 @@ import { longTransaction } from './longTransaction.js';
 import { walReplication } from './walReplication.js';
 import { onlineDdl } from './onlineDdl.js';
 import { afterIndex } from './afterIndex.js';
+import { luaRedis } from './luaRedis.js';
+import { oomCode } from './oomCode.js';
 
-export const NEW_LESSONS = [deadlockOneRow, optimisticPessimistic, pgLockUpdate, longTransaction, walReplication, onlineDdl, afterIndex];
+export const NEW_LESSONS = [deadlockOneRow, optimisticPessimistic, pgLockUpdate, longTransaction, walReplication, onlineDdl, afterIndex, luaRedis, oomCode];

@@ -53,13 +53,13 @@ export const PATHS = [
     id: 'moi-ra-truong',
     name: 'Mới ra trường',
     note: 'Bắt đầu từ những lỗi hay gặp trong API, rồi tới index và việc chạy nền.',
-    ids: ['jwt-session', 'id-tren-url', 'chon-kieu-id', 'btree-clustered', 'index-mysql', 'lac-quan-bi-quan', 'sync-sang-async', 'export-5-trieu-dong'],
+    ids: ['jwt-session', 'id-tren-url', 'chon-kieu-id', 'btree-clustered', 'index-mysql', 'lac-quan-bi-quan', 'sync-sang-async', 'export-5-trieu-dong', 'oom-code'],
   },
   {
     id: 'di-lam-1-2-nam',
     name: 'Đi làm 1–2 năm',
     note: 'Đi sâu vào database bạn dùng hằng ngày, xử lý dữ liệu lớn, rồi Kafka.',
-    ids: ['chon-kieu-id', 'btree-clustered', 'index-mysql', 'index-postgres', 'lac-quan-bi-quan', 'deadlock-mot-dong', 'pg-khoa-update', 'long-transaction', 'sau-khi-index', 'sync-sang-async', 'export-5-trieu-dong', 'online-ddl', 'kafka-broker', 'kafka-producer', 'kafka-work-queue'],
+    ids: ['chon-kieu-id', 'btree-clustered', 'index-mysql', 'index-postgres', 'lac-quan-bi-quan', 'deadlock-mot-dong', 'pg-khoa-update', 'long-transaction', 'lua-redis', 'sau-khi-index', 'sync-sang-async', 'export-5-trieu-dong', 'oom-code', 'online-ddl', 'kafka-broker', 'kafka-producer', 'kafka-work-queue'],
   },
   {
     id: 'hieu-ben-duoi',
@@ -72,7 +72,7 @@ export const PATHS = [
 export const UPCOMING = [
   { g: 'Khoá và giao dịch', items: ['Isolation level'] },
   { g: 'Vận hành database', items: ['File nội bộ của MySQL và PostgreSQL', 'Migration và khoá ngoại'] },
-  { g: 'Redis và ứng dụng', items: ['Lua script trong Redis', 'Chặn spam trên Redis Cluster', 'OOM từ đoạn code tưởng vô hại', 'Pattern đơn hàng và bán vé', 'Fulltext và Elasticsearch', 'Phân trang không xác định thứ tự'] },
+  { g: 'Redis và ứng dụng', items: ['Chặn spam trên Redis Cluster', 'Pattern đơn hàng và bán vé', 'Fulltext và Elasticsearch', 'Phân trang không xác định thứ tự'] },
   { g: 'Kafka nâng cao', items: ['Kafka consumer', 'Kafka Streams', 'Outbox và exactly-once'] },
   { g: 'Token và đồng thời', items: ['Refresh token rotation', 'Lưu token phía client', 'Thread, green thread, event loop', 'Blocking và non-blocking I/O, backpressure'] },
 ];
