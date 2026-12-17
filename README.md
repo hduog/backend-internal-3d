@@ -32,18 +32,20 @@ Phím tắt: Space/K phát hoặc dừng, ← → đổi cảnh, J/L lùi hoặc
 
 ## Giọng đọc ElevenLabs
 
-Trang ưu tiên file thuyết minh tạo sẵn bằng ElevenLabs (giọng nam tiếng Việt, mặc định "Huy Le", mô hình `eleven_v3`). Cảnh nào chưa có file thì trang dùng giọng tiếng Việt của trình duyệt, không có thì chỉ chạy phụ đề.
+Trang ưu tiên file thuyết minh tạo sẵn bằng ElevenLabs (giọng nam tiếng Việt, mặc định "Huy Le", mô hình `eleven_flash_v2_5`). Cảnh nào chưa có file thì trang dùng giọng tiếng Việt của trình duyệt, không có thì chỉ chạy phụ đề.
 
-Khoá API **không** nằm trong code hay trên trình duyệt; script đọc nó từ biến môi trường `ELEVENLABS_API_KEY`.
+Khoá API **không** nằm trong code hay trên trình duyệt; script đọc nó từ biến môi trường `ELEVENLABS_API_KEY` (trên GitHub là secret cùng tên).
+
+**Tự động:** `voice.config.json` liệt kê các bài đã chốt lời trong `ready`. Mỗi lần đẩy lên `main` có đổi lời trong `src/data/`, đổi file này hoặc script, workflow "Tạo giọng đọc" chạy, chỉ tạo lại những cảnh của bài trong `ready` mà lời đã đổi (so bằng mã băm), rồi lưu `public/audio` vào repo để Vercel deploy lại. Bài chưa có trong `ready` thì không tốn credit.
 
 ```bash
-npm run voice:dry                          # đếm ký tự (khoảng 12.900), không cần khoá
-ELEVENLABS_API_KEY=... npm run voice       # tạo public/audio/*.mp3 và manifest.json
-ELEVENLABS_API_KEY=... npm run voice -- --list-voices   # xem giọng nam tiếng Việt khác
-ELEVENLABS_VOICE_ID=... ELEVENLABS_MODEL=eleven_flash_v2_5 npm run voice   # đổi giọng, mô hình rẻ hơn
+npm run voice:dry                                   # đếm ký tự, không cần khoá
+node scripts/voice.mjs --from-config --dry          # đếm riêng các bài trong ready
+ELEVENLABS_API_KEY=... node scripts/voice.mjs --from-config   # tạo trên máy
+ELEVENLABS_API_KEY=... npm run voice -- --list-voices        # xem giọng nam tiếng Việt khác
 ```
 
-Hoặc chạy trên GitHub: thêm secret `ELEVENLABS_API_KEY` (Settings → Secrets and variables → Actions), rồi vào tab Actions → "Tạo giọng đọc" → Run workflow. Workflow tạo file, lưu vào repo và Vercel tự deploy lại. Lần sau chỉ những cảnh đổi lời mới tốn credit.
+Muốn chạy tay trên GitHub: tab Actions → "Tạo giọng đọc" → Run workflow (có thể nhập mô hình và danh sách bài).
 
 Giọng trình duyệt: Microsoft Edge thường có sẵn giọng tiếng Việt; trên Windows, macOS, Android có thể cài thêm trong phần cài đặt ngôn ngữ và giọng nói.
 
