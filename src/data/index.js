@@ -59,19 +59,19 @@ export const PATHS = [
     id: 'di-lam-1-2-nam',
     name: 'Đi làm 1–2 năm',
     note: 'Đi sâu vào database bạn dùng hằng ngày, xử lý dữ liệu lớn, rồi Kafka.',
-    ids: ['chon-kieu-id', 'btree-clustered', 'index-mysql', 'index-postgres', 'lac-quan-bi-quan', 'deadlock-mot-dong', 'pg-khoa-update', 'sync-sang-async', 'export-5-trieu-dong', 'kafka-broker', 'kafka-producer', 'kafka-work-queue'],
+    ids: ['chon-kieu-id', 'btree-clustered', 'index-mysql', 'index-postgres', 'lac-quan-bi-quan', 'deadlock-mot-dong', 'pg-khoa-update', 'long-transaction', 'sau-khi-index', 'sync-sang-async', 'export-5-trieu-dong', 'online-ddl', 'kafka-broker', 'kafka-producer', 'kafka-work-queue'],
   },
   {
     id: 'hieu-ben-duoi',
     name: 'Muốn hiểu bên dưới',
     note: 'Cấu trúc lưu trữ của MySQL và PostgreSQL, rồi Kafka từ broker trở ra.',
-    ids: ['btree-clustered', 'heap-vacuum', 'pg-khoa-update', 'deadlock-mot-dong', 'chon-kieu-id', 'index-postgres', 'kafka-broker', 'kafka-producer', 'kafka-work-queue'],
+    ids: ['btree-clustered', 'heap-vacuum', 'wal-replication', 'pg-khoa-update', 'deadlock-mot-dong', 'long-transaction', 'chon-kieu-id', 'index-postgres', 'kafka-broker', 'kafka-producer', 'kafka-work-queue'],
   },
 ];
 
 export const UPCOMING = [
-  { g: 'Khoá và giao dịch', items: ['Long transaction và chuỗi chờ MDL lock', 'Isolation level'] },
-  { g: 'Vận hành database', items: ['WAL và replication', 'Online DDL: gh-ost, pt-osc', 'Sau khi index đã đúng: hash join, N+1, bulk insert', 'File nội bộ của MySQL và PostgreSQL', 'Migration và khoá ngoại'] },
+  { g: 'Khoá và giao dịch', items: ['Isolation level'] },
+  { g: 'Vận hành database', items: ['File nội bộ của MySQL và PostgreSQL', 'Migration và khoá ngoại'] },
   { g: 'Redis và ứng dụng', items: ['Lua script trong Redis', 'Chặn spam trên Redis Cluster', 'OOM từ đoạn code tưởng vô hại', 'Pattern đơn hàng và bán vé', 'Fulltext và Elasticsearch', 'Phân trang không xác định thứ tự'] },
   { g: 'Kafka nâng cao', items: ['Kafka consumer', 'Kafka Streams', 'Outbox và exactly-once'] },
   { g: 'Token và đồng thời', items: ['Refresh token rotation', 'Lưu token phía client', 'Thread, green thread, event loop', 'Blocking và non-blocking I/O, backpressure'] },

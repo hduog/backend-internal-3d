@@ -2,5 +2,9 @@
 import { deadlockOneRow } from './deadlockOneRow.js';
 import { optimisticPessimistic } from './optimisticPessimistic.js';
 import { pgLockUpdate } from './pgLockUpdate.js';
+import { longTransaction } from './longTransaction.js';
+import { walReplication } from './walReplication.js';
+import { onlineDdl } from './onlineDdl.js';
+import { afterIndex } from './afterIndex.js';
 
-export const NEW_LESSONS = [deadlockOneRow, optimisticPessimistic, pgLockUpdate];
+export const NEW_LESSONS = [deadlockOneRow, optimisticPessimistic, pgLockUpdate, longTransaction, walReplication, onlineDdl, afterIndex];

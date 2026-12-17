@@ -16,7 +16,11 @@
     "index-postgres",
     "deadlock-mot-dong",
     "lac-quan-bi-quan",
-    "pg-khoa-update"
+    "pg-khoa-update",
+    "long-transaction",
+    "wal-replication",
+    "online-ddl",
+    "sau-khi-index"
   ],
   "model": "eleven_flash_v2_5"
 }
