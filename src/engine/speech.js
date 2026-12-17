@@ -44,7 +44,7 @@ export function stop() {
   }
 }
 
-export function say(text, { rate = 1, on = true } = {}) {
+export function say(text, { rate = 1, on = true, volume = 1 } = {}) {
   stop();
   return new Promise((res) => {
     const est = estimate(text, rate);
@@ -66,6 +66,7 @@ export function say(text, { rate = 1, on = true } = {}) {
       u.voice = voice;
       u.lang = voice.lang;
       u.rate = rate;
+      u.volume = volume;
       u.onend = fin;
       u.onerror = fin;
       guard = setTimeout(fin, est * 1.8 + 4000);

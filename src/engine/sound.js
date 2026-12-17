@@ -1,7 +1,7 @@
 // Hiệu ứng âm thanh tạo bằng Web Audio (không cần file âm thanh)
 let ac = null;
 let acted = false;
-export const sfxState = { on: true };
+export const sfxState = { on: true, vol: 1 };
 
 if (typeof window !== 'undefined') {
   const mark = () => (acted = true);
@@ -37,7 +37,7 @@ function tone(a, s, at) {
   o.type = s[0];
   o.frequency.setValueAtTime(s[1], at);
   o.frequency.exponentialRampToValueAtTime(s[2], at + s[3]);
-  g.gain.setValueAtTime(s[4], at);
+  g.gain.setValueAtTime(Math.max(0.0002, s[4] * sfxState.vol), at);
   g.gain.exponentialRampToValueAtTime(0.0001, at + s[3]);
   o.connect(g);
   g.connect(a.destination);
@@ -46,7 +46,7 @@ function tone(a, s, at) {
 }
 
 export function sfx(k) {
-  if (!sfxState.on) return;
+  if (!sfxState.on || sfxState.vol <= 0.01) return;
   const a = ctx();
   const s = S[k];
   if (!a || !s) return;

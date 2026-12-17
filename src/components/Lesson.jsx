@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Stage from './Stage.jsx';
-import { byId, states, MODULES, PATHS, LESSONS } from '../data/index.js';
-import { say, stop as stopSpeech, getVoice, onVoice, hasSpeech } from '../engine/speech.js';
-import { sfx, sfxState } from '../engine/sound.js';
-import { useLocal } from '../useLocal.js';
+import Icon, { MOD_ICON } from './Icon.jsx';
+import { PAD, usePlayer } from './usePlayer.js';
+import { LESSONS, MODULES, PATHS, byId, states } from '../data/index.js';
+import { TITLES } from '../data/titles.js';
+import { getVoice, hasSpeech, onVoice } from '../engine/speech.js';
+import { loadManifest, tracksFor } from '../engine/audio.js';
+import { sfx } from '../engine/sound.js';
 
-const Ico = {
-  play: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" /></svg>,
-  pause: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z" /></svg>,
-  prev: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.4v14H6zM20 5v14L9.5 12z" /></svg>,
-  next: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 5H18v14h-2.4zM4 5v14l10.5-7z" /></svg>,
-  again: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z" /></svg>,
+const RATES = [0.75, 1, 1.25, 1.5, 2];
+const fmt = (ms) => {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 };
+const rateTxt = (r) => String(r).replace('.', ',') + '×';
+const kind = (i, n) => (i === 0 ? 'Bối cảnh' : i === n - 1 ? 'Chốt lại' : 'Cơ chế');
 
 function Quiz({ quiz }) {
   const [ans, setAns] = useState({});
@@ -19,7 +22,10 @@ function Quiz({ quiz }) {
     <div className="quiz">
       {quiz.map((q, i) => (
         <div key={i} className="q">
-          <p className="qq">{q.q}</p>
+          <p className="qq">
+            <span className="qn">{i + 1}</span>
+            {q.q}
+          </p>
           <div className="opts">
             {q.a.map((a, j) => {
               const picked = ans[i] === j;
@@ -35,6 +41,7 @@ function Quiz({ quiz }) {
                     sfx(j === q.k ? 'ding' : 'err');
                   }}
                 >
+                  <span className="ol">{String.fromCharCode(65 + j)}</span>
                   {a}
                 </button>
               );
@@ -42,7 +49,7 @@ function Quiz({ quiz }) {
           </div>
           {ans[i] !== undefined && (
             <p className={'why ' + (ans[i] === q.k ? 'ok' : 'bad')}>
-              {ans[i] === q.k ? 'Đúng. ' : 'Chưa đúng. '}
+              <strong>{ans[i] === q.k ? 'Đúng. ' : 'Chưa đúng. '}</strong>
               {q.why}
             </p>
           )}
@@ -52,122 +59,253 @@ function Quiz({ quiz }) {
   );
 }
 
-export default function Lesson({ id, done, markDone, pathId }) {
+// Thanh thời gian chia đoạn theo cảnh, kéo để tua
+function Seek({ p, titles }) {
+  const bar = useRef(null);
+  const [hover, setHover] = useState(null);
+  const [drag, setDrag] = useState(null);
+  const at = (e) => {
+    const r = bar.current.getBoundingClientRect();
+    const u = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    return { u, t: u * p.total };
+  };
+  const stepAt = (t) => {
+    let i = p.starts.length - 1;
+    while (i > 0 && p.starts[i] > t) i--;
+    return i;
+  };
+  const shown = drag ? drag.t : p.t;
+  return (
+    <div
+      className={'seek' + (drag ? ' drag' : '')}
+      ref={bar}
+      role="slider"
+      tabIndex={0}
+      aria-label="Thanh thời gian"
+      aria-valuemin={0}
+      aria-valuemax={Math.round(p.total / 1000)}
+      aria-valuenow={Math.round(p.t / 1000)}
+      aria-valuetext={fmt(p.t) + ' trên ' + fmt(p.total)}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        setDrag(at(e));
+      }}
+      onPointerMove={(e) => {
+        const a = at(e);
+        setHover(a);
+        if (drag) setDrag(a);
+      }}
+      onPointerUp={(e) => {
+        if (drag) p.seek(at(e).t);
+        setDrag(null);
+      }}
+      onPointerLeave={() => setHover(null)}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          e.stopPropagation();
+          p.seek(p.t + (e.key === 'ArrowRight' ? 5000 : -5000));
+        }
+      }}
+    >
+      <div className="segs">
+        {p.durs.map((d, i) => {
+          const a = p.starts[i], len = d + PAD;
+          const fill = Math.max(0, Math.min(1, (shown - a) / len));
+          return (
+            <div key={i} className={'seg' + (i === stepAt(shown) ? ' cur' : '')} style={{ flexGrow: len }}>
+              <i className="buf" />
+              <i className="fill" style={{ transform: `scaleX(${fill})` }} />
+            </div>
+          );
+        })}
+      </div>
+      <span className="knob" style={{ left: (shown / p.total) * 100 + '%' }} />
+      {hover && (
+        <span className="tip" style={{ left: hover.u * 100 + '%' }}>
+          <b>{fmt(hover.t)}</b> Cảnh {stepAt(hover.t) + 1}: {titles[stepAt(hover.t)]}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function Menu({ set, upd, hasFile, voiceName, onClose }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const f = (e) => {
+      if (ref.current && !ref.current.contains(e.target) && !e.target.closest('.menu-btn')) onClose();
+    };
+    const k = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('pointerdown', f);
+    window.addEventListener('keydown', k);
+    return () => {
+      window.removeEventListener('pointerdown', f);
+      window.removeEventListener('keydown', k);
+    };
+  }, [onClose]);
+  const voices = [
+    ['auto', hasFile ? 'Giọng ElevenLabs' : 'Tự động'],
+    ['browser', 'Giọng trình duyệt'],
+    ['off', 'Tắt, chỉ phụ đề'],
+  ];
+  return (
+    <div className="menu" ref={ref} role="dialog" aria-label="Cài đặt trình phát">
+      <div className="mrow">
+        <span>Tốc độ</span>
+        <div className="chips">
+          {RATES.map((r) => (
+            <button key={r} type="button" className={set.rate === r ? 'on' : ''} onClick={() => upd({ rate: r })}>
+              {rateTxt(r)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mrow">
+        <span>Giọng đọc</span>
+        <div className="chips">
+          {voices.map(([k, t]) => (
+            <button key={k} type="button" className={set.voice === k ? 'on' : ''} onClick={() => upd({ voice: k })}>
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="mnote">{voiceName}</p>
+      <label className="mrow sw">
+        <span>Hiệu ứng âm thanh</span>
+        <input type="checkbox" checked={set.sfx} onChange={(e) => upd({ sfx: e.target.checked })} />
+      </label>
+      <label className="mrow sw">
+        <span>Phụ đề</span>
+        <input type="checkbox" checked={set.cc} onChange={(e) => upd({ cc: e.target.checked })} />
+      </label>
+    </div>
+  );
+}
+
+const KEYS = [
+  ['Space / K', 'Phát hoặc tạm dừng'],
+  ['← →', 'Cảnh trước, cảnh sau'],
+  ['J / L', 'Lùi hoặc tới 5 giây'],
+  ['1 … 9', 'Nhảy tới cảnh'],
+  ['M', 'Tắt hoặc bật tiếng'],
+  ['C', 'Phụ đề'],
+  ['F', 'Toàn màn hình'],
+  ['< >', 'Giảm hoặc tăng tốc độ'],
+  ['?', 'Bảng phím tắt'],
+];
+
+export default function Lesson({ id, startStep, done, markDone, pathId, set, upd }) {
   const L = byId[id];
-  const S = useMemo(() => states(L), [L]);
   const n = L.steps.length;
-  const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [started, setStarted] = useState(false);
-  const [ended, setEnded] = useState(false);
-  const [rate, setRate] = useLocal('bi.rate', 1);
-  const [voiceOn, setVoiceOn] = useLocal('bi.voice', true);
-  const [fxOn, setFxOn] = useLocal('bi.sfx', true);
-  const [voice, setVoice] = useState(getVoice());
-  const [copied, setCopied] = useState(false);
+  const titles = TITLES[id] || L.steps.map((_, i) => 'Cảnh ' + (i + 1));
+  const sts = useMemo(() => states(L), [L]);
+  const def = useMemo(() => ({ ext: L.ext, objs: L.objs }), [L]);
   const eng = useRef(null);
-  const first = useRef(true);
+  const box = useRef(null);
+  const [man, setMan] = useState(null);
+  const [voice, setVoice] = useState(getVoice());
+  const [menu, setMenu] = useState(false);
+  const [keys, setKeys] = useState(false);
+  const [fs, setFs] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [vHover, setVHover] = useState(false);
+  const init = Math.max(0, Math.min(n - 1, startStep || 0));
 
   useEffect(() => onVoice(setVoice), []);
   useEffect(() => {
-    sfxState.on = fxOn;
-  }, [fxOn]);
-  useEffect(() => () => stopSpeech(), []);
-
-  const def = useMemo(() => ({ ext: L.ext, objs: L.objs }), [L]);
-  const onReady = useCallback((e) => {
-    eng.current = e;
-    e.apply(S[0], true);
-  }, [S]);
-
-  // Áp cảnh của bước hiện tại
-  useEffect(() => {
-    const e = eng.current;
-    if (!e) return;
-    if (first.current) {
-      first.current = false;
-      e.spawn(L.steps[0].go);
-      return;
-    }
-    e.clearPk();
-    e.apply(S[step]);
-    e.spawn(L.steps[step].go, () => sfx('blip'));
-    sfx(L.steps[step].fx || 'tick');
-    if (step === n - 1) markDone(L.id);
-  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Thuyết minh và tự chuyển bước khi đang phát
-  useEffect(() => {
-    if (!playing) {
-      stopSpeech();
-      return undefined;
-    }
-    let alive = true;
-    let tm;
-    say(L.steps[step].say, { rate, on: voiceOn }).then(() => {
-      if (!alive) return;
-      tm = setTimeout(() => {
-        if (!alive) return;
-        if (step < n - 1) setStep(step + 1);
-        else {
-          setPlaying(false);
-          setEnded(true);
-          markDone(L.id);
-          sfx('ding');
-        }
-      }, 700);
-    });
+    let live = true;
+    loadManifest().then((m) => live && setMan(m));
     return () => {
-      alive = false;
-      clearTimeout(tm);
+      live = false;
     };
-  }, [playing, step, rate, voiceOn]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
+  const tracks = useMemo(() => tracksFor(man, L), [man, L]);
+  const hasFile = tracks.some(Boolean);
 
-  const toggle = useCallback(() => {
-    setStarted(true);
-    if (ended) {
-      setEnded(false);
-      if (step !== 0) setStep(0);
-      else if (eng.current) {
-        eng.current.apply(S[0], false);
-        eng.current.spawn(L.steps[0].go, () => sfx('blip'));
-      }
-      setPlaying(true);
-      return;
-    }
-    if (!playing && step === 0 && !started && eng.current) {
-      eng.current.clearPk();
-      eng.current.spawn(L.steps[0].go, () => sfx('blip'));
-    }
-    setPlaying((p) => !p);
-  }, [ended, playing, step, n, started, S, L]);
+  const onStep = useCallback(
+    (i) => {
+      history.replaceState(null, '', '#/' + id + '/' + (i + 1));
+      if (i === n - 1) markDone(id, true);
+    },
+    [id, n, markDone]
+  );
+  const p = usePlayer({ L, sts, engRef: eng, tracks, set, initialStep: init, onStep });
+  const { ui } = p;
+  const step = ui.step;
 
-  const go = useCallback((i) => {
-    setStarted(true);
-    setEnded(false);
-    setStep(Math.max(0, Math.min(n - 1, i)));
-  }, [n]);
+  const onReady = useCallback(
+    (e) => {
+      eng.current = e;
+      e.apply(sts[p.R.current.step], true);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [sts]
+  );
 
+  const toggleFs = useCallback(() => {
+    const el = box.current;
+    if (!document.fullscreenElement) (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el);
+    else (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+  }, []);
+  useEffect(() => {
+    const f = () => setFs(document.fullscreenElement === box.current);
+    document.addEventListener('fullscreenchange', f);
+    return () => document.removeEventListener('fullscreenchange', f);
+  }, []);
+
+  // phím tắt
   useEffect(() => {
     const f = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const tag = e.target.tagName;
-      if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'A') return;
-      if (e.key === ' ' || e.key === 'k') {
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      const k = e.key;
+      const onBtn = tag === 'BUTTON' || tag === 'A';
+      if (k === ' ' || k === 'k' || k === 'K') {
+        if (onBtn && k === ' ') return;
         e.preventDefault();
-        toggle();
-      } else if (e.key === 'ArrowRight') go(step + 1);
-      else if (e.key === 'ArrowLeft') go(step - 1);
+        p.toggle();
+      } else if (k === 'ArrowRight') p.goStep(step + 1);
+      else if (k === 'ArrowLeft') p.goStep(step - 1);
+      else if (k === 'l' || k === 'L') p.seek(p.t + 5000);
+      else if (k === 'j' || k === 'J') p.seek(p.t - 5000);
+      else if (k === 'm' || k === 'M') upd({ muted: !set.muted });
+      else if (k === 'c' || k === 'C') upd({ cc: !set.cc });
+      else if (k === 'f' || k === 'F') toggleFs();
+      else if (k === '?') setKeys((v) => !v);
+      else if (k === '>' || k === '.') upd({ rate: RATES[Math.min(RATES.length - 1, RATES.indexOf(set.rate) + 1)] || 1 });
+      else if (k === '<' || k === ',') upd({ rate: RATES[Math.max(0, RATES.indexOf(set.rate) - 1)] || 1 });
+      else if (/^[1-9]$/.test(k)) p.goStep(Number(k) - 1);
+      else if (k === 'Escape') {
+        setKeys(false);
+        setMenu(false);
+      } else return;
     };
     window.addEventListener('keydown', f);
     return () => window.removeEventListener('keydown', f);
-  }, [toggle, go, step]);
+  }, [p, step, set, upd, toggleFs]);
 
-  const path = PATHS.find((p) => p.id === pathId) || PATHS[0];
+  const path = PATHS.find((x) => x.id === pathId) || PATHS[0];
   const order = path.ids.includes(id) ? path.ids : LESSONS.map((l) => l.id);
   const at = order.indexOf(id);
   const prevL = at > 0 ? byId[order[at - 1]] : null;
   const nextL = at < order.length - 1 ? byId[order[at + 1]] : null;
   const isDone = done.includes(id);
+  const mod = MODULES[L.m];
+  const lessonNo = LESSONS.indexOf(L) + 1;
+  const learned = L.keys.map((_, k) => step >= Math.round(((k + 1) / L.keys.length) * (n - 1)));
+
+  const voiceName = hasFile
+    ? set.voice === 'auto'
+      ? `Đang dùng giọng ${man.voice?.name || 'ElevenLabs'} đã tạo sẵn.`
+      : 'Bài này có sẵn giọng ElevenLabs, chọn "Giọng ElevenLabs" để nghe.'
+    : voice
+      ? `Bài này chưa có file giọng ElevenLabs, đang dùng giọng ${voice.name} của trình duyệt.`
+      : hasSpeech()
+        ? 'Bài này chưa có file giọng ElevenLabs và máy chưa có giọng tiếng Việt, nên chạy bằng phụ đề.'
+        : 'Bài này chưa có file giọng ElevenLabs, nên chạy bằng phụ đề.';
 
   const copy = () => {
     navigator.clipboard?.writeText(L.code).then(
@@ -179,91 +317,255 @@ export default function Lesson({ id, done, markDone, pathId }) {
     );
   };
 
+  const vol = set.muted ? 0 : set.vol;
+
   return (
-    <main className="lesson">
-      <header className="lhead band">
-        <a className="back" href="#">← Lộ trình</a>
-        <p className={'mtag c-' + MODULES[L.m].color}>{MODULES[L.m].name} · {L.min} phút{isDone ? ' · đã học' : ''}</p>
-        <h1>{L.title}</h1>
-        <p className="lsub">{L.sub}</p>
-      </header>
-
-      <Stage def={def} onReady={onReady} className="scene">
-        {!started && (
-          <button type="button" className="bigplay" onClick={toggle}>
-            {Ico.play}
-            <span>Xem bài học</span>
-          </button>
-        )}
-      </Stage>
-
-      <section className="player band" aria-label="Trình phát bài học">
-        <p className="cap" aria-live="polite">
-          <span className="sn">Cảnh {step + 1}/{n}</span>
-          {L.steps[step].say}
-        </p>
-        <div className="tl" role="group" aria-label="Các cảnh">
-          {L.steps.map((s, i) => (
-            <button key={i} type="button" className={i < step ? 'past' : i === step ? 'now' : ''} onClick={() => go(i)} aria-label={'Cảnh ' + (i + 1)} />
-          ))}
-        </div>
-        <div className="ctrl">
-          <button type="button" className="ib" onClick={() => go(step - 1)} disabled={step === 0} aria-label="Cảnh trước">{Ico.prev}</button>
-          <button type="button" className="ib main" onClick={toggle} aria-label={playing ? 'Tạm dừng' : 'Phát'}>
-            {playing ? Ico.pause : ended ? Ico.again : Ico.play}
-          </button>
-          <button type="button" className="ib" onClick={() => go(step + 1)} disabled={step === n - 1} aria-label="Cảnh sau">{Ico.next}</button>
-          <label className="sel">
-            Tốc độ
-            <select id="rate" value={rate} onChange={(e) => setRate(Number(e.target.value))}>
-              <option value={0.8}>0,8×</option>
-              <option value={1}>1×</option>
-              <option value={1.25}>1,25×</option>
-              <option value={1.5}>1,5×</option>
-            </select>
-          </label>
-          <label className="tg">
-            <input id="voice" type="checkbox" checked={voiceOn} onChange={(e) => setVoiceOn(e.target.checked)} /> Giọng đọc
-          </label>
-          <label className="tg">
-            <input id="sfx" type="checkbox" checked={fxOn} onChange={(e) => setFxOn(e.target.checked)} /> Hiệu ứng âm thanh
-          </label>
-        </div>
-        <p className="vnote">
-          {voice
-            ? `Giọng đọc: ${voice.name}. Phím tắt: cách để phát hoặc dừng, mũi tên trái phải để chuyển cảnh.`
-            : hasSpeech()
-              ? 'Máy này chưa có giọng đọc tiếng Việt, nên bài chạy kèm phụ đề theo thời gian. Bạn có thể cài giọng Tiếng Việt trong cài đặt giọng nói của hệ điều hành; trình duyệt Microsoft Edge thường có sẵn.'
-              : 'Trình duyệt này không hỗ trợ đọc thành tiếng, nên bài chạy kèm phụ đề theo thời gian.'}
-        </p>
-      </section>
-
-      <section className="band notes">
-        <div className="grid3">
+    <div className="lesson">
+      <div className="lmain">
+        <header className="lhead">
           <div>
-            <h2>Ghi nhớ</h2>
-            <ul className="keys">{L.keys.map((k) => <li key={k}>{k}</li>)}</ul>
+            <h1>{L.title}</h1>
+            <p className="lsub">{L.sub}</p>
           </div>
-          <div className="codebox">
-            <div className="ch">
-              <h2>Thử trên máy</h2>
-              <button type="button" className="copy" onClick={copy}>{copied ? 'Đã chép' : 'Chép'}</button>
+          <nav className="crumb" aria-label="Vị trí">
+            <a href="#/">
+              <Icon n="map" size={15} /> Lộ trình
+            </a>
+            <span className={'mchip c-' + mod.color}>
+              <Icon n={MOD_ICON[L.m]} size={15} /> {mod.name}
+            </span>
+          </nav>
+        </header>
+
+        <section
+          className={'player' + (ui.playing ? ' playing' : '') + (fs ? ' fs' : '')}
+          ref={box}
+          aria-label="Trình phát bài học"
+        >
+          <Stage def={def} onReady={onReady} className="scene">
+            <div className={'status' + (ui.playing ? ' on' : '')}>
+              <span className="dot" />
+              {ui.playing ? 'Đang phát' : ui.ended ? 'Đã xem xong' : 'Đang dừng'}
+              <kbd>Space</kbd>
             </div>
-            <pre><code>{L.code}</code></pre>
+            {set.cc && ui.started && (
+              <p className="caption" aria-live="polite">
+                <span>{p.cue.text}</span>
+              </p>
+            )}
+            {!ui.started && (
+              <button type="button" className="bigplay" onClick={p.play}>
+                <span className="pc">
+                  <Icon n="play" size={30} />
+                </span>
+                <span className="bt">
+                  <b>Xem bài học</b>
+                  <small>
+                    {n} cảnh · {fmt(p.total)}
+                  </small>
+                </span>
+              </button>
+            )}
+            {ui.ended && (
+              <div className="endcard">
+                <p className="ek">Xong bài {lessonNo}</p>
+                <h3>{L.title}</h3>
+                <div className="eb">
+                  <button type="button" className="btn ghost" onClick={p.play}>
+                    <Icon n="rotate" size={16} /> Xem lại
+                  </button>
+                  {nextL ? (
+                    <a className="btn primary" href={'#/' + nextL.id}>
+                      Bài tiếp: {nextL.title} <Icon n="chev" size={16} />
+                    </a>
+                  ) : (
+                    <a className="btn primary" href="#/">
+                      Về lộ trình <Icon n="chev" size={16} />
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+          </Stage>
+
+          <div className="controls">
+            <Seek p={p} titles={titles} />
+            <div className="crow">
+              <button type="button" className="cb big" onClick={p.toggle} aria-label={ui.playing ? 'Tạm dừng' : 'Phát'} title={ui.playing ? 'Tạm dừng (K)' : 'Phát (K)'}>
+                <Icon n={ui.playing ? 'pause' : ui.ended ? 'rotate' : 'play'} size={20} />
+              </button>
+              <button type="button" className="cb" onClick={() => p.goStep(step - 1)} disabled={step === 0} aria-label="Cảnh trước" title="Cảnh trước (←)">
+                <Icon n="prev" />
+              </button>
+              <button type="button" className="cb" onClick={() => p.goStep(step + 1)} disabled={step === n - 1} aria-label="Cảnh sau" title="Cảnh sau (→)">
+                <Icon n="next" />
+              </button>
+              <div className={'volume' + (vHover ? ' open' : '')} onMouseEnter={() => setVHover(true)} onMouseLeave={() => setVHover(false)}>
+                <button type="button" className="cb" onClick={() => upd({ muted: !set.muted })} aria-label={set.muted ? 'Bật tiếng' : 'Tắt tiếng'} title="Tắt tiếng (M)">
+                  <Icon n={vol === 0 ? 'mute' : 'vol'} />
+                </button>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value={vol}
+                  aria-label="Âm lượng"
+                  style={{ '--v': vol * 100 + '%' }}
+                  onChange={(e) => upd({ vol: Number(e.target.value), muted: Number(e.target.value) === 0 })}
+                  onFocus={() => setVHover(true)}
+                  onBlur={() => setVHover(false)}
+                />
+              </div>
+              <span className="time">
+                {fmt(p.t)} <i>/</i> {fmt(p.total)}
+              </span>
+              <span className="chap">
+                <i>·</i> Cảnh {step + 1}: {titles[step]}
+              </span>
+              <span className="grow" />
+              <button type="button" className={'cb' + (set.cc ? ' on' : '')} onClick={() => upd({ cc: !set.cc })} aria-pressed={set.cc} aria-label="Phụ đề" title="Phụ đề (C)">
+                <Icon n="cc" />
+              </button>
+              <div className="mwrap">
+                <button type="button" className={'cb menu-btn' + (menu ? ' on' : '')} onClick={() => setMenu((v) => !v)} aria-expanded={menu} aria-label="Cài đặt" title="Cài đặt">
+                  <Icon n="gear" />
+                  {set.rate !== 1 && <span className="badge">{rateTxt(set.rate)}</span>}
+                </button>
+                {menu && <Menu set={set} upd={upd} hasFile={hasFile} voiceName={voiceName} onClose={() => setMenu(false)} />}
+              </div>
+              <button type="button" className="cb hide-sm" onClick={() => setKeys((v) => !v)} aria-label="Phím tắt" title="Phím tắt (?)">
+                <Icon n="key" />
+              </button>
+              <button type="button" className="cb" onClick={toggleFs} aria-label={fs ? 'Thoát toàn màn hình' : 'Toàn màn hình'} title="Toàn màn hình (F)">
+                <Icon n={fs ? 'unfull' : 'full'} />
+              </button>
+            </div>
           </div>
-          <div>
-            <h2>Kiểm tra nhanh</h2>
-            <Quiz quiz={L.quiz} />
+          {keys && (
+            <div className="keys-pop" role="dialog" aria-label="Phím tắt">
+              <div className="kh">
+                <b>Phím tắt</b>
+                <button type="button" className="cb" onClick={() => setKeys(false)} aria-label="Đóng">
+                  <Icon n="x" size={16} />
+                </button>
+              </div>
+              <dl>
+                {KEYS.map(([a, b]) => (
+                  <div key={a}>
+                    <dt>
+                      <kbd>{a}</kbd>
+                    </dt>
+                    <dd>{b}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+        </section>
+
+        <section className="extras">
+          <div className="card codecard">
+            <div className="ch">
+              <h2>
+                <Icon n="code" size={17} /> Thử trên máy
+              </h2>
+              <button type="button" className="btn ghost sm" onClick={copy}>
+                <Icon n={copied ? 'check' : 'copy'} size={15} /> {copied ? 'Đã chép' : 'Chép'}
+              </button>
+            </div>
+            <pre>
+              <code>{L.code}</code>
+            </pre>
           </div>
+          <div className="card">
+            <h2>
+              <Icon n="quiz" size={17} /> Kiểm tra nhanh
+            </h2>
+            <Quiz key={id} quiz={L.quiz} />
+          </div>
+        </section>
+      </div>
+
+      <aside className="lside" aria-label="Cảnh hiện tại">
+        <div className="card stepcard">
+          <div className="sk">
+            <span>
+              Cảnh {step + 1} / {n}
+            </span>
+            <span className="kind">{kind(step, n)}</span>
+          </div>
+          <h2>{titles[step]}</h2>
+          <p>{L.steps[step].say}</p>
         </div>
-        <div className="lnav">
-          {prevL ? <a href={'#' + prevL.id}>← {prevL.title}</a> : <span />}
-          <button type="button" className={'mark' + (isDone ? ' on' : '')} onClick={() => markDone(id, !isDone)}>
-            {isDone ? 'Đã học ✓' : 'Đánh dấu đã học'}
+        <div className="card learn">
+          <h3>
+            <Icon n="target" size={17} /> Bạn sẽ nắm được
+            <span className="cnt">
+              {learned.filter(Boolean).length}/{L.keys.length}
+            </span>
+          </h3>
+          <ul>
+            {L.keys.map((k, i) => (
+              <li key={k} className={learned[i] ? 'got' : ''}>
+                <span className="bx">{learned[i] && <Icon n="check" size={12} />}</span>
+                {k}
+              </li>
+            ))}
+          </ul>
+          <button type="button" className={'btn sm ' + (isDone ? 'done' : 'ghost')} onClick={() => markDone(id, !isDone)}>
+            <Icon n="check" size={15} /> {isDone ? 'Đã học xong' : 'Đánh dấu đã học'}
           </button>
-          {nextL ? <a href={'#' + nextL.id} className="nx">{nextL.title} →</a> : <a href="#" className="nx">Về lộ trình →</a>}
         </div>
-      </section>
-    </main>
+      </aside>
+
+      <footer className="lbar">
+        <div className="lmeta">
+          <span className="li">
+            <Icon n="book" size={17} />
+          </span>
+          <div>
+            <small>
+              Bài {lessonNo} / {LESSONS.length} <i>·</i> <Icon n="clock" size={12} /> {L.min} phút
+            </small>
+            <strong>{L.title}</strong>
+          </div>
+        </div>
+        <nav className="schips" aria-label="Các cảnh">
+          {titles.map((t, i) => (
+            <button key={i} type="button" className={i === step ? 'on' : i < step ? 'past' : ''} onClick={() => p.goStep(i)} aria-label={'Cảnh ' + (i + 1) + ': ' + t} aria-current={i === step ? 'step' : undefined}>
+              <span className="no">{i + 1}</span>
+              {i === step && <span className="tt">{t}</span>}
+            </button>
+          ))}
+        </nav>
+        <div className="lnav">
+          {step > 0 ? (
+            <button type="button" className="btn ghost" onClick={() => p.goStep(step - 1)}>
+              <Icon n="chevL" size={16} /> Trước
+            </button>
+          ) : prevL ? (
+            <a className="btn ghost" href={'#/' + prevL.id} title={prevL.title}>
+              <Icon n="chevL" size={16} /> Bài trước
+            </a>
+          ) : (
+            <span />
+          )}
+          {step < n - 1 ? (
+            <button type="button" className="btn primary" onClick={() => p.goStep(step + 1)}>
+              Tiếp <Icon n="chev" size={16} />
+            </button>
+          ) : nextL ? (
+            <a className="btn primary" href={'#/' + nextL.id} title={nextL.title}>
+              Bài tiếp <Icon n="chev" size={16} />
+            </a>
+          ) : (
+            <a className="btn primary" href="#/">
+              Về lộ trình <Icon n="chev" size={16} />
+            </a>
+          )}
+        </div>
+      </footer>
+    </div>
   );
 }

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import Stage from './Stage.jsx';
+import Icon, { MOD_ICON } from './Icon.jsx';
 import { LESSONS, MODULES, PATHS, UPCOMING, SOURCE, byId } from '../data/index.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-// Bản đồ lộ trình: mỗi nhóm bài là một hòn đảo, mỗi bài là một trạm
+// Bản đồ lộ trình: mỗi nhóm bài là một nền đất, mỗi bài là một trạm
 function mapDef() {
   const objs = [];
   Object.keys(MODULES).forEach((m, i) => {
@@ -17,10 +18,12 @@ function mapDef() {
     objs.push({ id: 'is-' + m, s: 'box', p: [(x0 + x1) / 2, 0, (z0 + z1) / 2], d: [x1 - x0, 0.3 + i * 0.02, z1 - z0], c: 'sand' });
   });
   LESSONS.forEach((l) => {
-    objs.push({ id: 'st-' + l.id, s: 'box', p: [l.map[0], 0.3, l.map[1]], d: [1.1, l.map[2], 1.1], c: MODULES[l.m].color, t: l.title, href: '#' + l.id });
+    objs.push({ id: 'st-' + l.id, s: 'box', p: [l.map[0], 0.3, l.map[1]], d: [1.1, l.map[2], 1.1], c: MODULES[l.m].color, t: l.title, href: '#/' + l.id });
   });
   return { ext: [16, 9.5], plate: false, shift: 0.42, objs };
 }
+
+const PATH_ICON = { 'moi-ra-truong': 'sparkle', 'di-lam-1-2-nam': 'gearjob', 'hieu-ben-duoi': 'db' };
 
 export default function Home({ done, pathId, setPathId }) {
   const def = useMemo(mapDef, []);
@@ -41,10 +44,13 @@ export default function Home({ done, pathId, setPathId }) {
     e.setRoute(path.ids.map((id) => byId[id].map));
   }, [path, done]);
 
-  const onReady = useCallback((e) => {
-    eng.current = e;
-    paint();
-  }, [paint]);
+  const onReady = useCallback(
+    (e) => {
+      eng.current = e;
+      paint();
+    },
+    [paint]
+  );
 
   useEffect(() => {
     paint();
@@ -52,41 +58,72 @@ export default function Home({ done, pathId, setPathId }) {
 
   const next = path.ids.find((id) => !done.includes(id)) || path.ids[0];
   const count = path.ids.filter((id) => done.includes(id)).length;
+  const mins = path.ids.reduce((a, id) => a + byId[id].min, 0);
 
   return (
-    <main>
+    <div className="home">
       <section className="hero">
-        <Stage def={def} onReady={onReady} onPick={(h) => (location.hash = h)} className="map" />
-        <div className="legend">
-          <h1>Backend Internal, xem tận mắt</h1>
-          <p className="lede">12 bài về database, bảo mật API, xử lý nền và Kafka. Mỗi bài là một mô hình 3D chạy từng bước, có thuyết minh tiếng Việt và âm thanh.</p>
-          <div className="paths" role="group" aria-label="Chọn lộ trình">
-            {PATHS.map((p) => (
-              <button key={p.id} type="button" className={p.id === path.id ? 'on' : ''} aria-pressed={p.id === path.id} onClick={() => setPathId(p.id)}>
-                {p.name}
+        <div className="hero-txt">
+          <p className="eyebrow">
+            <Icon n="sparkle" size={15} /> 12 bài · 4 nhóm · có thuyết minh tiếng Việt
+          </p>
+          <h1>
+            Backend bên dưới, <em>xem tận mắt</em>
+          </h1>
+          <p className="lede">Index, PostgreSQL, JWT, job nền và Kafka, mỗi bài là một mô hình chạy từng cảnh như một đoạn video ngắn. Bấm phát, nghe giảng, kéo để xoay mô hình.</p>
+        </div>
+        <div className="paths" role="radiogroup" aria-label="Chọn lộ trình">
+          {PATHS.map((p) => {
+            const on = p.id === path.id;
+            const c = p.ids.filter((id) => done.includes(id)).length;
+            return (
+              <button key={p.id} type="button" role="radio" aria-checked={on} className={'pathcard' + (on ? ' on' : '')} onClick={() => setPathId(p.id)}>
+                <span className="pi">
+                  <Icon n={PATH_ICON[p.id] || 'map'} size={18} />
+                </span>
+                <b>{p.name}</b>
+                <small>{p.note}</small>
+                <span className="pm">
+                  {p.ids.length} bài
+                  {c ? ` · đã học ${c}` : ''}
+                </span>
               </button>
-            ))}
-          </div>
-          <p className="pnote">{path.note}</p>
-          <div className="prog">
-            <div className="bar"><i style={{ width: (count / path.ids.length) * 100 + '%' }} /></div>
-            <span>{count}/{path.ids.length} bài đã học</span>
-          </div>
-          <a className="cta" href={'#' + next}>{count ? 'Học tiếp: ' : 'Bắt đầu: '}{byId[next].title}</a>
+            );
+          })}
         </div>
       </section>
 
-      <section className="band route">
-        <h2>Lộ trình “{path.name}”</h2>
-        <ol className="steps">
+      <section className="mapwrap">
+        <div className="maphead">
+          <div>
+            <h2>Lộ trình “{path.name}”</h2>
+            <p>
+              {path.ids.length} chặng · khoảng {mins} phút · đã học {count}/{path.ids.length}
+            </p>
+          </div>
+          <div className="bar" aria-hidden="true">
+            <i style={{ width: (count / path.ids.length) * 100 + '%' }} />
+          </div>
+          <a className="btn primary" href={'#/' + next}>
+            <Icon n="play" size={14} /> {count ? 'Học tiếp' : 'Bắt đầu'}: {byId[next].title}
+          </a>
+        </div>
+        <Stage def={def} onReady={onReady} onPick={(h) => (location.hash = h)} className="map">
+          <p className="maphint">
+            <Icon n="rotate" size={14} /> Kéo để xoay · bấm vào trạm để mở bài
+          </p>
+        </Stage>
+        <ol className="legs">
           {path.ids.map((id, i) => {
             const l = byId[id];
+            const d = done.includes(id);
             return (
-              <li key={id} className={done.includes(id) ? 'done' : ''}>
-                <a href={'#' + id}>
-                  <span className="no">Chặng {i + 1}</span>
+              <li key={id} className={(d ? 'done ' : '') + (id === next ? 'next' : '')}>
+                <a href={'#/' + id}>
+                  <span className="no">{d ? <Icon n="check" size={13} /> : i + 1}</span>
                   <span className="tt">{l.title}</span>
-                  <span className="meta">{MODULES[l.m].name} · {l.min} phút{done.includes(id) ? ' · đã học' : ''}</span>
+                  <span className={'tag c-' + MODULES[l.m].color}>{MODULES[l.m].name}</span>
+                  <span className="mn">{l.min}′</span>
                 </a>
               </li>
             );
@@ -94,42 +131,70 @@ export default function Home({ done, pathId, setPathId }) {
         </ol>
       </section>
 
-      <section className="band all">
+      <section className="sec">
         <h2>Tất cả bài học</h2>
         <div className="mods">
-          {Object.entries(MODULES).map(([m, info]) => (
-            <div key={m} className={'mod c-' + info.color}>
-              <h3>{info.name}</h3>
-              {LESSONS.filter((l) => l.m === m).map((l) => (
-                <a key={l.id} href={'#' + l.id} className="card">
-                  <strong>{l.title}{done.includes(l.id) ? ' ✓' : ''}</strong>
-                  <span>{l.sub}</span>
-                  <em>{l.steps.length} cảnh · {l.min} phút</em>
-                </a>
-              ))}
-            </div>
-          ))}
+          {Object.entries(MODULES).map(([m, info], mi) => {
+            const ls = LESSONS.filter((l) => l.m === m);
+            return (
+              <div key={m} className={'mod c-' + info.color}>
+                <div className="mh">
+                  <span className="gi">
+                    <Icon n={MOD_ICON[m]} size={18} />
+                  </span>
+                  <h3>
+                    <small>{String(mi + 1).padStart(2, '0')}</small> {info.name}
+                  </h3>
+                  <span className="gc">
+                    {ls.filter((l) => done.includes(l.id)).length}/{ls.length}
+                  </span>
+                </div>
+                {ls.map((l) => (
+                  <a key={l.id} href={'#/' + l.id} className={'lcard' + (done.includes(l.id) ? ' done' : '')}>
+                    <strong>{l.title}</strong>
+                    <span>{l.sub}</span>
+                    <em>
+                      <Icon n="play" size={11} /> {l.steps.length} cảnh · {l.min} phút
+                      {done.includes(l.id) && (
+                        <b>
+                          <Icon n="check" size={12} /> Đã học
+                        </b>
+                      )}
+                    </em>
+                  </a>
+                ))}
+              </div>
+            );
+          })}
         </div>
       </section>
 
-      <section className="band soon">
+      <section className="sec soon">
         <h2>Sắp có</h2>
-        <p>Các chủ đề còn lại trong mục lục của bài gốc. Mình sẽ làm thêm khi bạn muốn học tới.</p>
+        <p className="muted">Các chủ đề còn lại trong mục lục của bài gốc. Mình sẽ làm thêm khi bạn muốn học tới.</p>
         <div className="soongrid">
           {UPCOMING.map((g) => (
-            <div key={g.g}>
+            <div key={g.g} className="sg">
               <h3>{g.g}</h3>
-              <ul>{g.items.map((x) => <li key={x}>{x}</li>)}</ul>
+              <ul>
+                {g.items.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>
       </section>
 
-      <footer className="band foot">
+      <footer className="foot">
         <p>
-          Danh sách chủ đề lấy theo mục lục bài viết <a href={SOURCE.url} target="_blank" rel="noreferrer">“{SOURCE.title}”</a> của {SOURCE.author}. Phần giảng giải, mô hình và câu hỏi ở đây được viết lại từ kiến thức chung và tài liệu chính thức của MySQL, PostgreSQL và Kafka, không chép nội dung trả phí của bài gốc. Muốn bản đầy đủ, hãy đọc bài gốc.
+          Danh sách chủ đề lấy theo mục lục bài viết{' '}
+          <a href={SOURCE.url} target="_blank" rel="noreferrer">
+            “{SOURCE.title}”
+          </a>{' '}
+          của {SOURCE.author}. Phần giảng giải, mô hình và câu hỏi ở đây được viết lại từ kiến thức chung và tài liệu chính thức của MySQL, PostgreSQL và Kafka, không chép nội dung trả phí của bài gốc. Muốn bản đầy đủ, hãy đọc bài gốc.
         </p>
       </footer>
-    </main>
+    </div>
   );
 }
