@@ -321,6 +321,7 @@ export class Flow {
     (def.links || []).forEach((o) => this.make(o, 'link'));
     (def.nodes || []).forEach((o) => this.make(o, 'node'));
     this.legend = def.legend || [];
+    this.legendNames = def.legendNames || {};
     this.resetView();
   }
 
@@ -552,7 +553,8 @@ export class Flow {
     if (this.legend.length) {
       // chú thích màu: một hàng ngang dưới tiêu đề
       const rows = this.legend.filter((k) => KINDS[k]);
-      const ws = rows.map((k) => KINDS[k].n.length * 6.9 + 44);
+      const name = (k) => this.legendNames[k] || KINDS[k].n;
+      const ws = rows.map((k) => name(k).length * 6.9 + 44);
       const total = ws.reduce((a, b) => a + b, 0) + 16;
       let x = W / 2 - total / 2;
       const y = 62;
@@ -560,7 +562,7 @@ export class Flow {
       x += 8;
       rows.forEach((k, i) => {
         el('path', { d: `M${x + 6} ${y + 13}H${x + 26}`, stroke: KINDS[k].c, 'stroke-width': 3, 'marker-end': `url(#fa-${k})` }, g);
-        txt(g, x + 34, y + 17.5, KINDS[k].n, 'fl-leg');
+        txt(g, x + 34, y + 17.5, name(k), 'fl-leg');
         x += ws[i];
       });
     }

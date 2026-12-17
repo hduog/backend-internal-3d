@@ -4,9 +4,10 @@ import { TITLES } from './titles.js';
 import { kafkaProducer } from './flow/kafkaProducer.js';
 import { kafkaBroker } from './flow/kafkaBroker.js';
 import { kafkaWorkQueue } from './flow/kafkaWorkQueue.js';
+import { syncToAsync } from './flow/syncToAsync.js';
 
 // Bài đã làm lại dạng sơ đồ luồng thay cho bản cũ (giữ toạ độ trên bản đồ trang chủ)
-const FLOW = Object.fromEntries([kafkaProducer, kafkaBroker, kafkaWorkQueue].map((l) => [l.id, l]));
+const FLOW = Object.fromEntries([kafkaProducer, kafkaBroker, kafkaWorkQueue, syncToAsync].map((l) => [l.id, l]));
 
 export const SOURCE = {
   title: 'Backend Internal: kiến thức phỏng vấn và production mà 2 năm đi làm chưa chắc dạy bạn',
@@ -84,7 +85,7 @@ function flowStates(L) {
 }
 
 export function flowDef(L) {
-  return { kind: 'flow', groups: L.groups, links: L.links, nodes: L.nodes, legend: L.legend };
+  return { kind: 'flow', groups: L.groups, links: L.links, nodes: L.nodes, legend: L.legend, legendNames: L.legendNames };
 }
 
 // Tên cảnh ghi ngay trong dữ liệu bài thì dùng tên đó
