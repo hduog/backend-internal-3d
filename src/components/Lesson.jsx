@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Stage from './Stage.jsx';
 import Icon, { MOD_ICON } from './Icon.jsx';
 import { PAD, usePlayer } from './usePlayer.js';
-import { LESSONS, MODULES, PATHS, byId, states } from '../data/index.js';
+import { LESSONS, MODULES, PATHS, byId, flowDef, states } from '../data/index.js';
 import { TITLES } from '../data/titles.js';
 import { getVoice, hasSpeech, onVoice } from '../engine/speech.js';
 import { loadManifest, tracksFor } from '../engine/audio.js';
@@ -201,7 +201,7 @@ export default function Lesson({ id, startStep, done, markDone, pathId, set, upd
   const n = L.steps.length;
   const titles = TITLES[id] || L.steps.map((_, i) => 'Cảnh ' + (i + 1));
   const sts = useMemo(() => states(L), [L]);
-  const def = useMemo(() => ({ ext: L.ext, objs: L.objs }), [L]);
+  const def = useMemo(() => (L.kind === 'flow' ? flowDef(L) : { ext: L.ext, objs: L.objs }), [L]);
   const eng = useRef(null);
   const box = useRef(null);
   const [man, setMan] = useState(null);

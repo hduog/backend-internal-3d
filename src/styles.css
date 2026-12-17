@@ -414,3 +414,46 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 6px; border: 1px solid var(--li
 .map .lab.link:hover .full, .map .lab.link:focus-visible .full { display: inline; }
 .map .lab { padding: 3px 7px; min-width: 24px; text-align: center; }
 .map .lab.off { font-size: 10px; padding: 1px 5px; }
+
+/* ===== Sơ đồ luồng 2D ===== */
+.stage.is-flow { cursor: default; }
+.stage svg.flow { position: absolute; inset: 0; width: 100%; height: 100%; display: block; font-family: var(--f); }
+.fl-body { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+.fl-edge { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; fill: none; opacity: 0.75; }
+.fl-ink { fill: var(--ink); }
+.fl-fill2 { fill: var(--panel-2); }
+.fl-slot { fill: none; stroke: var(--line-2); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.fl-ring { fill: none; stroke-width: 3; opacity: 0; }
+.fl-t { font-size: 15px; font-weight: 700; fill: var(--ink); }
+.fl-s { font-size: 12.5px; font-weight: 500; fill: var(--soft); }
+.fl-gl, .fl-mono, .fl-off, .fl-cell, .fl-th, .fl-td { font-family: var(--mono); }
+.fl-mono { fill: var(--soft); font-weight: 600; }
+.fl-off { font-size: 10.5px; fill: var(--mute); }
+.fl-cell { font-size: 12px; font-weight: 700; fill: #fff; }
+.fl-th { font-size: 12px; font-weight: 700; fill: var(--soft); }
+.fl-td { font-size: 12.5px; fill: var(--ink); }
+.fl-badge { font-size: 12px; font-weight: 700; fill: #fff; }
+.fl-frame { fill: var(--ink); fill-opacity: 0.025; stroke: var(--line-2); stroke-width: 2; stroke-dasharray: 8 6; }
+.fl-gtag { fill: var(--panel-2); stroke: var(--line-2); }
+.fl-gt { font-size: 13px; font-weight: 700; fill: var(--soft); }
+.fl-wire { fill: none; stroke-width: 2.6; stroke-opacity: 0.55; stroke-linecap: round; }
+.fl-wire.dash { stroke-dasharray: 7 6; }
+.fl-flow { fill: none; stroke-width: 3.2; stroke-dasharray: 2 16; stroke-linecap: round; opacity: 0; }
+.fl-link.act .fl-wire { stroke-opacity: 1; }
+.fl-link.act .fl-flow { opacity: 0.9; animation: flflow 0.9s linear infinite; }
+@keyframes flflow { to { stroke-dashoffset: -18; } }
+.fl-lpill { fill: var(--paper); stroke-width: 1.5; }
+.fl-lt { font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+.fl-pkb { filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.25)); }
+.fl-pkt { font-family: var(--mono); font-size: 12px; font-weight: 700; fill: #fff; }
+.fl-numt { font-size: 13px; font-weight: 800; fill: #fff; }
+.fl-num { transition: opacity 0.25s; }
+.fl-tag { font-size: 13.5px; font-weight: 800; fill: #fff; }
+.fl-head-bg { fill: var(--paper); stroke: var(--line-2); }
+.fl-head { font-size: 14.5px; font-weight: 700; fill: var(--ink); }
+.fl-legend { fill: var(--paper); stroke: var(--line); }
+.fl-leg { font-size: 12.5px; font-weight: 600; fill: var(--soft); }
+.fl-note { fill: var(--paper); stroke-width: 2; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12)); }
+.fl-nt { font-size: 13.5px; font-weight: 600; fill: var(--ink); text-anchor: middle; }
+.fl-node, .fl-group, .fl-link { transition: opacity 0.35s; }
+@media (prefers-reduced-motion: reduce) { .fl-link.act .fl-flow { animation: none; } }

@@ -1,5 +1,10 @@
 import { dbLessons } from './lessons1.js';
 import { moreLessons } from './lessons2.js';
+import { TITLES } from './titles.js';
+import { kafkaProducer } from './flow/kafkaProducer.js';
+
+// Bài đã làm lại dạng sơ đồ luồng thay cho bản cũ (giữ toạ độ trên bản đồ trang chủ)
+const FLOW = { [kafkaProducer.id]: kafkaProducer };
 
 export const SOURCE = {
   title: 'Backend Internal: kiến thức phỏng vấn và production mà 2 năm đi làm chưa chắc dạy bạn',
@@ -14,7 +19,7 @@ export const MODULES = {
   kafka: { name: 'Kafka', color: 'teal' },
 };
 
-export const LESSONS = [...dbLessons, ...moreLessons];
+export const LESSONS = [...dbLessons, ...moreLessons].map((l) => (FLOW[l.id] ? { ...FLOW[l.id], map: l.map } : l));
 export const byId = Object.fromEntries(LESSONS.map((l) => [l.id, l]));
 
 // Lộ trình theo ý tưởng ba nhóm người đọc của bài gốc; thứ tự do trang này sắp.
@@ -49,6 +54,7 @@ export const UPCOMING = [
 
 // Trạng thái tích luỹ của cảnh sau từng bước
 export function states(L) {
+  if (L.kind === 'flow') return flowStates(L);
   let cur = {};
   L.objs.forEach((o) => (cur[o.id] = { p: o.p, d: o.d, c: o.c, o: o.o ?? 1, t: o.t || '' }));
   return L.steps.map((s) => {
@@ -61,3 +67,23 @@ export function states(L) {
 }
 
 export const mapOf = (L) => L.map;
+
+// Bài dạng sơ đồ luồng: cộng dồn thuộc tính của nút, đường nối, khung; _s là thứ chỉ thuộc cảnh đó
+function flowStates(L) {
+  let cur = {};
+  [...(L.groups || []), ...(L.links || []), ...(L.nodes || [])].forEach((o) => (cur[o.id] = { ...o, o: o.o ?? 1 }));
+  return L.steps.map((s) => {
+    const nx = {};
+    for (const k in cur) nx[k] = { ...cur[k] };
+    for (const k in s.set || {}) if (nx[k]) Object.assign(nx[k], s.set[k]);
+    cur = nx;
+    return { ...nx, _s: { tag: s.tag, head: s.head, note: s.note, focus: s.focus } };
+  });
+}
+
+export function flowDef(L) {
+  return { kind: 'flow', groups: L.groups, links: L.links, nodes: L.nodes, legend: L.legend };
+}
+
+// Tên cảnh ghi ngay trong dữ liệu bài thì dùng tên đó
+for (const L of LESSONS) if (L.steps.every((s) => s.name)) TITLES[L.id] = L.steps.map((s) => s.name);

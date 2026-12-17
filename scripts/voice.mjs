@@ -6,6 +6,7 @@
 //   npm run voice                        tạo file cho các cảnh chưa có hoặc đã đổi lời
 //   npm run voice -- --only=jwt-session  chỉ tạo cho một vài bài (cách nhau bằng dấu phẩy)
 //   npm run voice -- --force             tạo lại tất cả
+//   node scripts/voice.mjs --from-config đọc voice.config.json: mô hình và danh sách bài đã chốt lời
 //
 // Khoá chỉ đọc từ biến môi trường ELEVENLABS_API_KEY, không ghi vào file nào.
 // Tuỳ chọn: ELEVENLABS_VOICE_ID (mặc định giọng "Huy Le"), ELEVENLABS_MODEL (mặc định eleven_v3).
@@ -26,13 +27,23 @@ const args = process.argv.slice(2);
 const flag = (k) => args.includes('--' + k);
 const opt = (k) => (args.find((a) => a.startsWith('--' + k + '=')) || '').split('=')[1];
 
+// voice.config.json: { "model": "...", "ready": ["bài đã chốt lời", ...] }
+let CFG = null;
+if (flag('from-config')) {
+  CFG = JSON.parse(await readFile(join(ROOT, 'voice.config.json'), 'utf8'));
+  if (!CFG.ready || !CFG.ready.length) {
+    console.log('voice.config.json chưa có bài nào được chốt lời, không tạo gì.');
+    process.exit(0);
+  }
+}
+
 const KEY = process.env.ELEVENLABS_API_KEY || '';
 const VOICE = process.env.ELEVENLABS_VOICE_ID || 'eZ248pfac00g3092s7h8';
 const VOICE_NAME = process.env.ELEVENLABS_VOICE_NAME || (VOICE === 'eZ248pfac00g3092s7h8' ? 'Huy Le' : '');
-const MODEL = process.env.ELEVENLABS_MODEL || 'eleven_v3';
+const MODEL = (CFG && CFG.model) || process.env.ELEVENLABS_MODEL || 'eleven_v3';
 const SETTINGS = { stability: 0.5, similarity_boost: 0.8, style: 0, use_speaker_boost: true, speed: 1 };
 
-const only = opt('only') ? new Set(opt('only').split(',')) : null;
+const only = CFG ? new Set(CFG.ready) : opt('only') ? new Set(opt('only').split(',')) : null;
 const lessons = LESSONS.filter((l) => !only || only.has(l.id));
 
 function die(msg) {

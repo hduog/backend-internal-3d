@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Engine } from '../engine/Engine.js';
+import { Flow } from '../engine/Flow.js';
 import Icon from './Icon.jsx';
 
 // Khung cảnh isometric: tạo Engine một lần cho mỗi cảnh, gọi onReady để trang điều khiển.
@@ -10,7 +11,8 @@ export default function Stage({ def, onReady, onPick, className = '', children, 
   pickRef.current = onPick;
 
   useEffect(() => {
-    const e = new Engine(host.current, { onPick: (h) => pickRef.current && pickRef.current(h) });
+    const E = def.kind === 'flow' ? Flow : Engine;
+    const e = new E(host.current, { onPick: (h) => pickRef.current && pickRef.current(h) });
     eng.current = e;
     e.load(def);
     if (onReady) onReady(e);
@@ -22,7 +24,7 @@ export default function Stage({ def, onReady, onPick, className = '', children, 
   }, [def]);
 
   return (
-    <div className={'stage ' + className} ref={host}>
+    <div className={'stage ' + (def.kind === 'flow' ? 'is-flow ' : '') + className} ref={host}>
       {tools && (
         <div className="zoom" role="group" aria-label="Góc nhìn">
           <button type="button" onClick={() => eng.current && eng.current.zoomBy(1.2)} aria-label="Phóng to" title="Phóng to">
