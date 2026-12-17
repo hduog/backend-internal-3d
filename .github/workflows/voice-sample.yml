@@ -24,7 +24,7 @@ jobs:
       - name: Cài VieNeu-TTS
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
-          pip install -q vieneu 2>&1 | tail -5
+          pip install -q vieneu "tokenizers<1" 2>&1 | tail -5
       - name: Tạo đoạn nghe thử
         shell: bash
         run: |
