@@ -22,7 +22,9 @@
     "online-ddl",
     "sau-khi-index",
     "lua-redis",
-    "oom-code"
+    "oom-code",
+    "isolation-level",
+    "dat-ve-don-hang"
   ],
   "model": "eleven_flash_v2_5"
 }

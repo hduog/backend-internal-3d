@@ -8,5 +8,7 @@ import { onlineDdl } from './onlineDdl.js';
 import { afterIndex } from './afterIndex.js';
 import { luaRedis } from './luaRedis.js';
 import { oomCode } from './oomCode.js';
+import { isolationLevel } from './isolationLevel.js';
+import { ticketBooking } from './ticketBooking.js';
 
-export const NEW_LESSONS = [deadlockOneRow, optimisticPessimistic, pgLockUpdate, longTransaction, walReplication, onlineDdl, afterIndex, luaRedis, oomCode];
+export const NEW_LESSONS = [deadlockOneRow, optimisticPessimistic, pgLockUpdate, longTransaction, walReplication, onlineDdl, afterIndex, luaRedis, oomCode, isolationLevel, ticketBooking];
