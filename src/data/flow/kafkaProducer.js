@@ -137,14 +137,14 @@ export const kafkaProducer = {
         { a: 'part', b: 'b1', k: 'msg', t: '#42 trả tiền', n: 2, no: -1 },
         { a: 'part', b: 'b1', k: 'msg', t: '#42 giao', n: 3, no: 22 },
       ],
-      note: [{ at: 'b1', t: 'Thứ tự chỉ được giữ trong một partition', tone: 'ok', dx: 0, dy: 120, max: 24 }],
+      note: [{ at: 'b1', t: 'Thứ tự chỉ được giữ trong một partition', tone: 'ok', dx: 178, dy: 112, max: 18 }],
     },
     {
       name: 'Không có key',
       tag: 'Cơ chế',
       head: 'Không có key: lấp đầy một lô rồi mới đổi',
       say: 'Nếu không có key, producer đời mới không rải đều từng bản ghi. Nó dồn vào một partition cho tới khi đủ một lô, rồi mới chuyển sang partition khác. Lô càng to thì càng ít lần phải gửi qua mạng.',
-      set: { b0: { n: 4, full: true }, b2: { n: 1 }, part: { s: 'không key: dính 1 lô' } },
+      set: { b0: { n: 4, full: true }, b2: { n: 1 }, part: { s: 'không key: dồn 1 lô' } },
       focus: ['part', 'b0', 'b1', 'b2'],
       go: [
         { a: 'part', b: 'b0', k: 'msg', t: 'không key', fast: true },
@@ -162,7 +162,7 @@ export const kafkaProducer = {
       set: { b0: { b: 'đầy: đi ngay', st: 'ok' }, b2: { b: 'chờ 10 ms', st: 'warn' }, b1: { b: 'chờ' }, part: { s: 'chọn partition' } },
       focus: ['b0', 'b1', 'b2', 'sender'],
       go: [{ a: 'b0', b: 'sender', k: 'msg', t: 'lô P0' }],
-      note: [{ at: 'acc', t: 'batch.size: đủ khách · linger.ms: đến giờ', tone: 'info', dx: 0, dy: 214, line: false, max: 40 }],
+      note: [{ at: [560, 420], t: 'batch.size: đủ khách · linger.ms: đến giờ', tone: 'info', dy: 0, line: false, max: 20 }],
     },
     {
       name: 'Sender và broker',
@@ -186,7 +186,7 @@ export const kafkaProducer = {
         { a: 'bk', b: 'p2', k: 'data', with: true },
         { a: 'sender', b: 'bk', k: 'res', t: 'đã ghi, offset 0–3', back: true, n: 2, no: -30 },
       ],
-      note: [{ at: 'p1', t: 'Ô đánh số là offset: vị trí trong log', tone: 'info', dx: -10, dy: 128, max: 22 }],
+      note: [{ at: [866, 430], t: 'Ô đánh số là offset: vị trí trong log', tone: 'info', dy: 0, line: false, max: 22 }],
     },
     {
       name: 'acks',
@@ -200,7 +200,7 @@ export const kafkaProducer = {
         { a: 'bk', b: 'rep2', k: 'data', with: true },
         { a: 'sender', b: 'bk', k: 'res', t: 'acks=all: đủ bản sao', back: true, n: 3, no: -30 },
       ],
-      note: [{ at: [864, 278], t: 'acks=0 không chờ · acks=1 chờ leader · acks=all chờ cả bản sao', tone: 'info', max: 20, line: false, dy: 0 }],
+      note: [{ at: [706, 418], t: 'acks=0 không chờ · acks=1 chờ leader · acks=all chờ đủ bản sao', tone: 'info', max: 19, line: false, dy: 0 }],
     },
     {
       name: 'Mất phản hồi',
@@ -219,7 +219,7 @@ export const kafkaProducer = {
         { a: 'sender', b: 'bk', k: 'err', t: 'gửi lại', n: 3, no: 30, d: 400 },
         { a: 'bk', b: 'p1', k: 'data' },
       ],
-      note: [{ at: 'p1', t: 'Cùng một sự kiện nằm hai lần: email gửi hai lần', tone: 'bad', dx: -10, dy: 120, max: 24 }],
+      note: [{ at: [866, 430], t: 'Ghi hai lần: khách nhận hai email', tone: 'bad', dy: 0, line: false, max: 22 }],
     },
     {
       name: 'Đảo thứ tự',
@@ -239,7 +239,7 @@ export const kafkaProducer = {
         { a: 'sender', b: 'bk', k: 'err', t: 'gửi lại #1', n: 3, no: 30 },
         { a: 'bk', b: 'p1', k: 'data', t: 'trả' },
       ],
-      note: [{ at: 'p1', t: 'Kho thấy "giao" trước "trả tiền"', tone: 'warn', dx: -10, dy: 120, max: 24 }],
+      note: [{ at: [866, 430], t: 'Kho thấy "giao" trước "trả tiền"', tone: 'warn', dy: 0, line: false, max: 22 }],
     },
     {
       name: 'Idempotence',
@@ -259,7 +259,7 @@ export const kafkaProducer = {
         { a: 'sender', b: 'bk', k: 'req', t: 'gửi lại seq 3', n: 2, no: 30, d: 300 },
         { a: 'sender', b: 'bk', k: 'res', t: 'đã có, coi như xong', back: true, n: 3, no: -30 },
       ],
-      note: [{ at: 'p1', t: 'Không trùng, không đảo thứ tự', tone: 'ok', dx: -10, dy: 120, max: 24 }],
+      note: [{ at: [866, 430], t: 'Không trùng, không đảo thứ tự', tone: 'ok', dy: 0, line: false, max: 22 }],
     },
     {
       name: 'Cách phát hiện',
@@ -268,7 +268,7 @@ export const kafkaProducer = {
       say: 'Làm sao biết hệ thống của bạn đang dính lỗi này? Phía đọc thấy sự kiện trùng, hoặc sai thứ tự trong cùng một key. Phía gửi thì kiểm tra cấu hình thật đang chạy, vì nhiều dự án tự ghi đè acks bằng 1 hoặc tắt idempotence. Và theo dõi chỉ số retry của producer, retry tăng là dấu hiệu sớm.',
       set: { sender: { b: undefined, st: 'warn' }, bk: { st: undefined, b: undefined }, p1: { st: 'warn' } },
       note: [
-        { at: 'p1', t: 'Bên đọc: sự kiện trùng hoặc sai thứ tự trong một key', tone: 'warn', dx: -10, dy: 124, max: 24 },
+        { at: [866, 430], t: 'Bên đọc thấy trùng hoặc sai thứ tự', tone: 'warn', dy: 0, line: false, max: 22 },
         { at: 'sender', t: 'Cấu hình thật: acks, enable.idempotence', tone: 'info', dx: -150, dy: -150, max: 22 },
         { at: 'part', t: 'Chỉ số record-retry-rate tăng là cảnh báo sớm', tone: 'info', dx: 0, dy: 0, max: 18, line: false },
       ],
@@ -319,7 +319,7 @@ export const kafkaProducer = {
       }),
       note: [
         { at: 'part', t: 'Key = mã đơn hàng: giữ thứ tự', tone: 'ok', dx: 0, dy: 0, max: 18, line: false },
-        { at: 'acc', t: 'batch.size + linger.ms: gom lô', tone: 'ok', dx: 0, dy: 214, max: 34, line: false },
+        { at: [560, 420], t: 'batch.size + linger.ms: gom lô', tone: 'ok', dy: 0, max: 20, line: false },
         { at: 'bk', t: 'acks=all + idempotence: không mất, không trùng', tone: 'ok', dx: 0, dy: 140, max: 24 },
       ],
     },

@@ -19,7 +19,7 @@ export function sentences(text) {
     const s = m[0].trim();
     if (!s) continue;
     // không tách ở dấu chấm nằm giữa tên cấu hình hay số (min.insync.replicas, 8.0.13)
-    if (out.length && /[A-Za-z0-9_]$/.test(out[out.length - 1].replace(/[.]$/, '')) && /^[a-z0-9_]/.test(s) && !/\s$/.test(text[m.index - 1] || ' ')) {
+    if (out.length && /[A-Za-z0-9_]$/.test(out[out.length - 1].replace(/[.]$/, '')) && /^[a-z0-9_]/.test(s) && !/^\s/.test(m[0])) {
       out[out.length - 1] += s;
     } else out.push(s);
   }
