@@ -24,7 +24,10 @@
     "lua-redis",
     "oom-code",
     "isolation-level",
-    "dat-ve-don-hang"
+    "dat-ve-don-hang",
+    "refresh-rotation",
+    "luu-token-client",
+    "thread-event-loop"
   ],
   "model": "eleven_flash_v2_5"
 }

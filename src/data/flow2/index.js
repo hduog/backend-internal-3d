@@ -10,5 +10,8 @@ import { luaRedis } from './luaRedis.js';
 import { oomCode } from './oomCode.js';
 import { isolationLevel } from './isolationLevel.js';
 import { ticketBooking } from './ticketBooking.js';
+import { refreshRotation } from './refreshRotation.js';
+import { tokenStorage } from './tokenStorage.js';
+import { threadModel } from './threadModel.js';
 
-export const NEW_LESSONS = [deadlockOneRow, optimisticPessimistic, pgLockUpdate, longTransaction, walReplication, onlineDdl, afterIndex, luaRedis, oomCode, isolationLevel, ticketBooking];
+export const NEW_LESSONS = [deadlockOneRow, optimisticPessimistic, pgLockUpdate, longTransaction, walReplication, onlineDdl, afterIndex, luaRedis, oomCode, isolationLevel, ticketBooking, refreshRotation, tokenStorage, threadModel];
