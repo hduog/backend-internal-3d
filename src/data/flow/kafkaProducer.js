@@ -320,7 +320,7 @@ export const kafkaProducer = {
       }),
       note: [
         { at: [560, 420], t: 'batch.size + linger.ms: gom lô', tone: 'ok', dy: 0, max: 20, line: false },
-        { at: 'bk', t: 'acks=all + idempotence: không mất, không trùng', tone: 'ok', dx: 0, dy: 140, max: 24 },
+        { at: [866, 430], t: 'acks=all + idempotence: không mất, không trùng', tone: 'ok', dy: 0, line: false, max: 24 },
       ],
     },
   ],
