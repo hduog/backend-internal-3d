@@ -59,6 +59,7 @@ function notice(msg) {
   if (GHA) console.log('::notice::' + oneLine(msg));
 }
 process.on('unhandledRejection', (e) => die(e?.message || String(e)));
+process.on('uncaughtException', (e) => die(String(e?.stack || e).split('\n').slice(0, 3).join(' | ')));
 
 async function api(path, init = {}) {
   const r = await fetch(API + path, { ...init, headers: { 'xi-api-key': KEY, 'content-type': 'application/json', ...(init.headers || {}) } });
@@ -175,6 +176,7 @@ man.model = MODEL;
 man.lessons ||= {};
 
 let made = 0, kept = 0, spent = 0;
+try {
 for (const L of lessons) {
   const list = (man.lessons[L.id] ||= []);
   list.length = L.steps.length;
@@ -223,6 +225,9 @@ for (const L of lessons) {
     // ghi manifest sau mỗi cảnh để lỡ dừng giữa chừng vẫn giữ được phần đã làm
     await writeFile(MAN, JSON.stringify(man));
   }
+}
+} catch (e) {
+  die('Lỗi khi tạo: ' + String(e?.stack || e).split('\n').slice(0, 3).join(' | '));
 }
 await mkdir(OUT, { recursive: true });
 await writeFile(MAN, JSON.stringify(man));
