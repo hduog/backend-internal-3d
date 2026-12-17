@@ -11,6 +11,7 @@ on:
       - 'src/data/**'
       - 'voice.config.json'
       - 'scripts/voice.mjs'
+      - '.github/workflows/voice.yml'
   workflow_dispatch:
     inputs:
       model:
