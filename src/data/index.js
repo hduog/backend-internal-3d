@@ -11,9 +11,10 @@ import { idOnUrl } from './flow/idOnUrl.js';
 import { chonKieuId } from './flow/chonKieuId.js';
 import { btreeClustered } from './flow/btreeClustered.js';
 import { heapVacuum } from './flow/heapVacuum.js';
+import { indexMysql } from './flow/indexMysql.js';
 
 // Bài đã làm lại dạng sơ đồ luồng thay cho bản cũ (giữ toạ độ trên bản đồ trang chủ)
-const FLOW = Object.fromEntries([kafkaProducer, kafkaBroker, kafkaWorkQueue, syncToAsync, export5m, jwtSession, idOnUrl, chonKieuId, btreeClustered, heapVacuum].map((l) => [l.id, l]));
+const FLOW = Object.fromEntries([kafkaProducer, kafkaBroker, kafkaWorkQueue, syncToAsync, export5m, jwtSession, idOnUrl, chonKieuId, btreeClustered, heapVacuum, indexMysql].map((l) => [l.id, l]));
 
 export const SOURCE = {
   title: 'Backend Internal: kiến thức phỏng vấn và production mà 2 năm đi làm chưa chắc dạy bạn',
