@@ -18,10 +18,19 @@ def slug(s):
 
 out = Path('public/audio/samples'); out.mkdir(parents=True, exist_ok=True)
 tts = Vieneu()
+import traceback
+failed = 0
 for voice in sys.argv[1:]:
     wav = out / f'{slug(voice)}.wav'
-    tts.save(tts.infer(TEXT, voice=voice), str(wav))
+    try:
+        tts.save(tts.infer(TEXT, voice=voice), str(wav))
+    except Exception as e:
+        failed += 1
+        print(f'::error::{voice}: {type(e).__name__}: {e}'.replace('\n', ' | ')[:900])
+        print('::error::' + ' | '.join(traceback.format_exc().splitlines()[-6:])[:900])
+        continue
     mp3 = wav.with_suffix('.mp3')
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(wav), '-ac', '1', '-b:a', '64k', str(mp3)], check=True)
     wav.unlink()
     print(f'::notice::Đã tạo {mp3}')
+sys.exit(1 if failed == len(sys.argv[1:]) else 0)
