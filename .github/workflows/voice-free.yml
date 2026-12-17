@@ -1,0 +1,100 @@
+# Tạo thuyết minh bằng VieNeu-TTS (mã nguồn mở Apache-2.0, chạy CPU, miễn phí, không cần khoá).
+# Tự chạy khi lời thuyết minh hoặc voice.config.json đổi trên main. Chỉ làm các bài trong "ready",
+# chỉ tạo lại cảnh chưa có file, đã đổi lời hoặc đổi giọng. Mỗi bài chạy song song trên một máy.
+name: Tạo giọng đọc miễn phí
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/data/**'
+      - 'voice.config.json'
+      - 'scripts/voice-plan.mjs'
+      - 'scripts/voice_vieneu.py'
+      - 'scripts/voice-merge.mjs'
+      - '.github/workflows/voice-free.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voice-free
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      todo: ${{ steps.p.outputs.todo }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: p
+        run: |
+          todo=$(node scripts/voice-plan.mjs)
+          echo "todo=$todo" >> "$GITHUB_OUTPUT"
+          echo "::notice::Bài cần tạo giọng: $todo"
+
+  voice:
+    needs: plan
+    if: needs.plan.outputs.todo != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        lesson: ${{ fromJSON(needs.plan.outputs.todo) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Cài VieNeu-TTS
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q vieneu "tokenizers<1" 2>&1 | tail -5
+      - name: Tạo giọng cho ${{ matrix.lesson }}
+        shell: bash
+        run: |
+          node scripts/voice-plan.mjs "${{ matrix.lesson }}"
+          python scripts/voice_vieneu.py "/tmp/voice-${{ matrix.lesson }}.json" 2>&1 | tee /tmp/v.log
+          exit ${PIPESTATUS[0]}
+      - name: Tóm tắt nhật ký
+        if: failure()
+        run: tail -n 20 /tmp/v.log | tr -d '\r' | sed 's/%/%25/g' | while IFS= read -r l; do [ -n "$l" ] && echo "::error::$l"; done || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audio-${{ matrix.lesson }}
+          path: public/audio/${{ matrix.lesson }}
+          if-no-files-found: error
+
+  save:
+    needs: [plan, voice]
+    if: always() && needs.plan.outputs.todo != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/art
+      - name: Gộp và lưu vào repo
+        run: |
+          shopt -s nullglob
+          for d in /tmp/art/audio-*; do id=${d#/tmp/art/audio-}; mkdir -p public/audio/$id; cp -r $d/. public/audio/$id/; done
+          node scripts/voice-merge.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/audio
+          if git diff --cached --quiet; then echo "::notice::Không có file mới."; exit 0; fi
+          git commit -m "Thuyết minh VieNeu-TTS"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && { echo "::notice::Đã lưu thuyết minh vào repo."; exit 0; }; sleep 5; done
+          echo "::error::Không đẩy được lên repo."; exit 1

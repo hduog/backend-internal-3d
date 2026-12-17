@@ -1,4 +1,18 @@
 {
-  "model": "eleven_flash_v2_5",
-  "ready": []
+  "engine": "vieneu",
+  "voice": "Hải Đăng",
+  "ready": [
+    "kafka-producer",
+    "kafka-broker",
+    "kafka-work-queue",
+    "sync-sang-async",
+    "export-5-trieu-dong",
+    "jwt-session",
+    "id-tren-url",
+    "chon-kieu-id",
+    "btree-clustered",
+    "heap-vacuum",
+    "index-mysql"
+  ],
+  "model": "eleven_flash_v2_5"
 }

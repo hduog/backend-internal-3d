@@ -31,6 +31,10 @@ const opt = (k) => (args.find((a) => a.startsWith('--' + k + '=')) || '').split(
 let CFG = null;
 if (flag('from-config')) {
   CFG = JSON.parse(await readFile(join(ROOT, 'voice.config.json'), 'utf8'));
+  if (CFG.engine && CFG.engine !== 'elevenlabs') {
+    console.log(`voice.config.json đang dùng ${CFG.engine}, không tạo bằng ElevenLabs.`);
+    process.exit(0);
+  }
   if (!CFG.ready || !CFG.ready.length) {
     console.log('voice.config.json chưa có bài nào được chốt lời, không tạo gì.');
     process.exit(0);

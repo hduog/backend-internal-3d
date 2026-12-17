@@ -5,13 +5,7 @@
 name: Tạo giọng đọc
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'src/data/**'
-      - 'voice.config.json'
-      - 'scripts/voice.mjs'
-      - '.github/workflows/voice.yml'
+  # Đang tắt: thuyết minh dùng VieNeu-TTS miễn phí (voice-free.yml). Chỉ chạy khi bấm tay.
   workflow_dispatch:
     inputs:
       model:
