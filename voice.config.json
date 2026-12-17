@@ -12,7 +12,8 @@
     "chon-kieu-id",
     "btree-clustered",
     "heap-vacuum",
-    "index-mysql"
+    "index-mysql",
+    "index-postgres"
   ],
   "model": "eleven_flash_v2_5"
 }
