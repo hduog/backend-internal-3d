@@ -53,13 +53,13 @@ export const PATHS = [
     id: 'moi-ra-truong',
     name: 'Mới ra trường',
     note: 'Bắt đầu từ những lỗi hay gặp trong API, rồi tới index và việc chạy nền.',
-    ids: ['jwt-session', 'refresh-rotation', 'luu-token-client', 'id-tren-url', 'chon-kieu-id', 'btree-clustered', 'index-mysql', 'lac-quan-bi-quan', 'dat-ve-don-hang', 'sync-sang-async', 'export-5-trieu-dong', 'oom-code', 'thread-event-loop'],
+    ids: ['jwt-session', 'refresh-rotation', 'luu-token-client', 'id-tren-url', 'phan-trang-thu-tu', 'chon-kieu-id', 'btree-clustered', 'index-mysql', 'lac-quan-bi-quan', 'dat-ve-don-hang', 'sync-sang-async', 'export-5-trieu-dong', 'oom-code', 'thread-event-loop'],
   },
   {
     id: 'di-lam-1-2-nam',
     name: 'Đi làm 1–2 năm',
     note: 'Đi sâu vào database bạn dùng hằng ngày, xử lý dữ liệu lớn, rồi Kafka.',
-    ids: ['chon-kieu-id', 'btree-clustered', 'index-mysql', 'index-postgres', 'lac-quan-bi-quan', 'isolation-level', 'deadlock-mot-dong', 'pg-khoa-update', 'long-transaction', 'dat-ve-don-hang', 'lua-redis', 'sau-khi-index', 'sync-sang-async', 'thread-event-loop', 'export-5-trieu-dong', 'oom-code', 'online-ddl', 'migration-khoa-ngoai', 'kafka-broker', 'kafka-producer', 'kafka-work-queue'],
+    ids: ['chon-kieu-id', 'btree-clustered', 'index-mysql', 'index-postgres', 'lac-quan-bi-quan', 'isolation-level', 'deadlock-mot-dong', 'pg-khoa-update', 'long-transaction', 'dat-ve-don-hang', 'lua-redis', 'chan-spam-redis', 'sau-khi-index', 'phan-trang-thu-tu', 'fulltext-elasticsearch', 'sync-sang-async', 'thread-event-loop', 'export-5-trieu-dong', 'oom-code', 'online-ddl', 'migration-khoa-ngoai', 'kafka-broker', 'kafka-producer', 'kafka-work-queue'],
   },
   {
     id: 'hieu-ben-duoi',
@@ -70,7 +70,6 @@ export const PATHS = [
 ];
 
 export const UPCOMING = [
-  { g: 'Redis và ứng dụng', items: ['Chặn spam trên Redis Cluster', 'Fulltext và Elasticsearch', 'Phân trang không xác định thứ tự'] },
   { g: 'Kafka nâng cao', items: ['Kafka consumer', 'Kafka Streams', 'Outbox và exactly-once'] },
 ];
 

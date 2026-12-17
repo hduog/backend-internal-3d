@@ -29,7 +29,10 @@
     "luu-token-client",
     "thread-event-loop",
     "file-noi-bo-db",
-    "migration-khoa-ngoai"
+    "migration-khoa-ngoai",
+    "chan-spam-redis",
+    "fulltext-elasticsearch",
+    "phan-trang-thu-tu"
   ],
   "model": "eleven_flash_v2_5"
 }
