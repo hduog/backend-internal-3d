@@ -208,19 +208,19 @@ ANALYZE orders;`,
   quiz: [
     {
       q: 'Khi nào PostgreSQL hay chọn bitmap scan thay vì index scan?',
-      a: ['Khi lấy khá nhiều dòng rải trên nhiều trang', 'Khi lấy đúng một dòng', 'Khi bảng không có index'],
+      a: ['Khi lấy khá nhiều dòng rải nhiều trang', 'Khi chỉ lấy đúng một dòng theo khoá chính', 'Khi bảng không có index nào dùng được'],
       k: 0,
       why: 'Bitmap gom các trang cần đọc để đọc mỗi trang một lần theo thứ tự.',
     },
     {
       q: 'Cột trong INCLUDE dùng để làm gì?',
-      a: ['Để tìm kiếm theo cột đó', 'Để có sẵn trong index, phục vụ index-only scan', 'Để bắt buộc unique'],
+      a: ['Để tìm kiếm và sắp xếp theo cột đó', 'Có sẵn trong index cho index-only scan', 'Để bắt buộc giá trị của cột là unique'],
       k: 1,
       why: 'Cột INCLUDE chỉ nằm ở trang lá, không dùng để tìm hay sắp xếp.',
     },
     {
       q: 'Index (score) có sẵn, query ORDER BY score DESC NULLS LAST vẫn có nút Sort. Vì sao?',
-      a: ['Đọc ngược index thì NULL nằm đầu, không khớp NULLS LAST', 'Index B-tree không đọc ngược được', 'Thiếu LIMIT'],
+      a: ['Đọc ngược index thì NULL nằm đầu, không khớp NULLS LAST', 'Index B-tree của PostgreSQL không đọc ngược được', 'Query thiếu LIMIT nên planner luôn chọn Sort'],
       k: 0,
       why: 'Index (score) cho sẵn ASC NULLS LAST và DESC NULLS FIRST; cần index score DESC NULLS LAST.',
     },

@@ -221,19 +221,19 @@ WHERE id = :job_id;`,
   quiz: [
     {
       q: 'Vì sao LIMIT 5000 OFFSET 4000000 chậm?',
-      a: ['Vì thiếu RAM', 'Database vẫn phải đọc và bỏ qua 4 triệu dòng trước đó', 'Vì LIMIT quá nhỏ'],
+      a: ['Vì máy database thiếu RAM để giữ cả bảng', 'Database vẫn phải đọc và bỏ qua 4 triệu dòng trước đó', 'Vì LIMIT 5000 quá nhỏ nên phải gọi nhiều lần'],
       k: 1,
       why: 'OFFSET không nhảy được tới vị trí; nó đếm và vứt từng dòng.',
     },
     {
       q: 'Keyset pagination cần điều kiện gì?',
-      a: ['Bảng nhỏ hơn 1 triệu dòng', 'Bảng không có index', 'Sắp theo cột có index và giá trị duy nhất, hoặc cặp cột duy nhất'],
+      a: ['Bảng phải nhỏ hơn 1 triệu dòng mới chạy kịp', 'Bảng không được có index trên cột sắp xếp', 'Sắp theo cột có index và không trùng giá trị'],
       k: 2,
       why: 'Cột trùng giá trị ở ranh giới hai lô làm sót hoặc lặp dòng.',
     },
     {
       q: 'Nên lưu checkpoint lúc nào?',
-      a: ['Sau khi lô đó đã ghi xong ra file', 'Trước khi đọc lô', 'Chỉ khi export xong'],
+      a: ['Sau khi lô đó đã ghi xong ra file', 'Trước khi bắt đầu đọc lô đó', 'Chỉ một lần khi export xong'],
       k: 0,
       why: 'Lưu trước khi ghi xong thì khi lỗi, lô đó bị coi là đã xong dù file chưa có.',
     },

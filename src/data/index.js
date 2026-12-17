@@ -13,6 +13,14 @@ import { btreeClustered } from './flow/btreeClustered.js';
 import { heapVacuum } from './flow/heapVacuum.js';
 import { indexMysql } from './flow/indexMysql.js';
 import { indexPostgres } from './flow/indexPostgres.js';
+import { reviewDb1 } from './review/db1.js';
+import { review2 } from './review/r2.js';
+import { review3 } from './review/r3.js';
+import { review4 } from './review/r4.js';
+import { PRACTICE } from './review/practice.js';
+
+// Câu ôn tập thêm: ghép sau 3 câu kiểm tra nhanh để mỗi bài đủ 12 câu.
+const REVIEW = { ...reviewDb1, ...review2, ...review3, ...review4 };
 
 // Bài đã làm lại dạng sơ đồ luồng thay cho bản cũ (giữ toạ độ trên bản đồ trang chủ)
 const FLOW = Object.fromEntries([kafkaProducer, kafkaBroker, kafkaWorkQueue, syncToAsync, export5m, jwtSession, idOnUrl, chonKieuId, btreeClustered, heapVacuum, indexMysql, indexPostgres].map((l) => [l.id, l]));
@@ -30,7 +38,9 @@ export const MODULES = {
   kafka: { name: 'Kafka', color: 'teal' },
 };
 
-export const LESSONS = [...dbLessons, ...moreLessons].map((l) => (FLOW[l.id] ? { ...FLOW[l.id], map: l.map } : l));
+export const LESSONS = [...dbLessons, ...moreLessons]
+  .map((l) => (FLOW[l.id] ? { ...FLOW[l.id], map: l.map } : l))
+  .map((l) => ({ ...l, quiz: [...l.quiz, ...(REVIEW[l.id] || [])], practice: PRACTICE[l.id] || null }));
 export const byId = Object.fromEntries(LESSONS.map((l) => [l.id, l]));
 
 // Lộ trình theo ý tưởng ba nhóm người đọc của bài gốc; thứ tự do trang này sắp.

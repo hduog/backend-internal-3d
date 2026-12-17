@@ -200,19 +200,19 @@ ALTER TABLE users SET (fillfactor = 90, autovacuum_vacuum_scale_factor = 0.02);`
   quiz: [
     {
       q: 'UPDATE một dòng trong PostgreSQL thực chất làm gì?',
-      a: ['Sửa trực tiếp dữ liệu tại chỗ', 'Ghi phiên bản mới và đánh dấu bản cũ là dead', 'Xoá dòng rồi khoá bảng'],
+      a: ['Sửa trực tiếp dữ liệu tại chỗ trong trang', 'Ghi phiên bản mới và đánh dấu bản cũ là dead', 'Xoá dòng cũ ngay rồi ghi lại vào cuối bảng'],
       k: 1,
       why: 'Đó là MVCC: các giao dịch khác có thể vẫn cần thấy bản cũ.',
     },
     {
       q: 'Autovacuum vẫn chạy đều mà bảng vẫn phình. Nghi phạm số một là gì?',
-      a: ['Ổ đĩa quá chậm', 'Một giao dịch mở quá lâu chưa đóng', 'Bảng có quá nhiều cột'],
+      a: ['Ổ đĩa quá chậm nên vacuum không kịp', 'Một giao dịch mở quá lâu chưa đóng', 'Bảng có quá nhiều cột và index'],
       k: 1,
       why: 'Giao dịch còn mở có thể cần thấy bản cũ, nên VACUUM không được dọn các dòng chết sinh ra sau nó.',
     },
     {
       q: 'Vì sao index-only scan vẫn có thể phải đọc heap?',
-      a: ['Trang chưa được đánh dấu all-visible', 'Index thiếu cột', 'PostgreSQL không có index-only scan'],
+      a: ['Trang chưa được đánh dấu all-visible', 'Index thiếu cột cần cho SELECT', 'Query có ORDER BY ngược chiều index'],
       k: 0,
       why: 'Không chắc dòng nhìn thấy được thì PostgreSQL phải ghé heap kiểm tra.',
     },

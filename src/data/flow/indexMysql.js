@@ -229,19 +229,19 @@ ANALYZE TABLE orders;   -- cập nhật thống kê trước khi nghĩ tới FOR
   quiz: [
     {
       q: 'Index (a, b). Query WHERE a > 10 AND b = 5 dùng được cột nào để tìm?',
-      a: ['Cả a và b', 'Chỉ a; b chỉ còn để lọc', 'Không cột nào'],
+      a: ['Cả a và b, theo đúng thứ tự index', 'Chỉ a; b chỉ còn để lọc', 'Chỉ b, vì b là điều kiện bằng'],
       k: 1,
       why: 'Sau một điều kiện khoảng trên a, các giá trị b không còn liền nhau trong index.',
     },
     {
       q: 'Using filesort trong EXPLAIN nghĩa là gì?',
-      a: ['MySQL phải sắp xếp riêng vì index không cho sẵn thứ tự cần', 'Dữ liệu được ghi ra file', 'Query dùng covering index'],
+      a: ['MySQL phải sắp xếp riêng vì index không cho sẵn thứ tự cần', 'Kết quả được ghi tạm ra file trên đĩa rồi mới trả về', 'Query đang dùng covering index nên không quay về bảng'],
       k: 0,
       why: 'Filesort là bước sắp xếp thêm, có thể trong RAM hoặc trên đĩa.',
     },
     {
       q: 'Query cần user_id, created_at và status. Index nào giúp nó không phải quay về bảng?',
-      a: ['(status)', '(user_id, created_at)', '(user_id, created_at, status)'],
+      a: ['(user_id) kèm (created_at) riêng', '(user_id, created_at)', '(user_id, created_at, status)'],
       k: 2,
       why: 'Index chứa đủ mọi cột query cần là covering index, EXPLAIN hiện Using index.',
     },

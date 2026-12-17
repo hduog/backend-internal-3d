@@ -18,43 +18,103 @@ const kind = (i, n) => (i === 0 ? 'Bối cảnh' : i === n - 1 ? 'Chốt lại' 
 
 function Quiz({ quiz }) {
   const [ans, setAns] = useState({});
+  const done = Object.keys(ans).length;
+  const right = quiz.filter((q, i) => ans[i] === q.k).length;
   return (
-    <div className="quiz">
-      {quiz.map((q, i) => (
-        <div key={i} className="q">
-          <p className="qq">
-            <span className="qn">{i + 1}</span>
-            {q.q}
-          </p>
-          <div className="opts">
-            {q.a.map((a, j) => {
-              const picked = ans[i] === j;
-              const cls = ans[i] === undefined ? '' : j === q.k ? 'ok' : picked ? 'bad' : 'dim';
-              return (
-                <button
-                  key={j}
-                  type="button"
-                  className={cls}
-                  disabled={ans[i] !== undefined}
-                  onClick={() => {
-                    setAns((s) => ({ ...s, [i]: j }));
-                    sfx(j === q.k ? 'ding' : 'err');
-                  }}
-                >
-                  <span className="ol">{String.fromCharCode(65 + j)}</span>
-                  {a}
-                </button>
-              );
-            })}
-          </div>
-          {ans[i] !== undefined && (
-            <p className={'why ' + (ans[i] === q.k ? 'ok' : 'bad')}>
-              <strong>{ans[i] === q.k ? 'Đúng. ' : 'Chưa đúng. '}</strong>
-              {q.why}
-            </p>
+    <>
+      <div className="qbar">
+        <span>
+          Đã làm <b>{done}/{quiz.length}</b>
+          {done > 0 && (
+            <>
+              {' · '}đúng <b>{right}</b>
+            </>
           )}
-        </div>
-      ))}
+        </span>
+        {done > 0 && (
+          <button type="button" className="btn ghost sm" onClick={() => setAns({})}>
+            <Icon n="rotate" size={14} /> Làm lại
+          </button>
+        )}
+      </div>
+      <div className="qprog" aria-hidden="true">
+        {quiz.map((q, i) => (
+          <i key={i} className={ans[i] === undefined ? '' : ans[i] === q.k ? 'ok' : 'bad'} />
+        ))}
+      </div>
+      <div className="quiz">
+        {quiz.map((q, i) => (
+          <div key={i} className="q">
+            <p className="qq">
+              <span className="qn">{i + 1}</span>
+              {q.q}
+            </p>
+            <div className="opts">
+              {q.a.map((a, j) => {
+                const picked = ans[i] === j;
+                const cls = ans[i] === undefined ? '' : j === q.k ? 'ok' : picked ? 'bad' : 'dim';
+                return (
+                  <button
+                    key={j}
+                    type="button"
+                    className={cls}
+                    disabled={ans[i] !== undefined}
+                    onClick={() => {
+                      setAns((s) => ({ ...s, [i]: j }));
+                      sfx(j === q.k ? 'ding' : 'err');
+                    }}
+                  >
+                    <span className="ol">{String.fromCharCode(65 + j)}</span>
+                    {a}
+                  </button>
+                );
+              })}
+            </div>
+            {ans[i] !== undefined && (
+              <p className={'why ' + (ans[i] === q.k ? 'ok' : 'bad')}>
+                <strong>{ans[i] === q.k ? 'Đúng. ' : 'Chưa đúng. '}</strong>
+                {q.why}
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+      {done === quiz.length && (
+        <p className={'qdone ' + (right >= Math.ceil(quiz.length * 0.8) ? 'ok' : '')}>
+          {right >= Math.ceil(quiz.length * 0.8)
+            ? `Đúng ${right}/${quiz.length} câu. Bạn đã nắm chắc bài này.`
+            : `Đúng ${right}/${quiz.length} câu. Xem lại các cảnh liên quan tới câu sai rồi bấm Làm lại.`}
+        </p>
+      )}
+    </>
+  );
+}
+
+function Practice({ p }) {
+  return (
+    <div className="prac">
+      <p className="prac-why">{p.why}</p>
+      <div className="prac-scene">
+        <span className="prac-k">Tình huống</span>
+        <p>{p.scene}</p>
+      </div>
+      <h3>Trong dự án thường làm thế này</h3>
+      <ul className="prac-how">
+        {p.how.map((x, i) => (
+          <li key={i}>{x}</li>
+        ))}
+      </ul>
+      {p.code && (
+        <pre>
+          <code>{p.code}</code>
+        </pre>
+      )}
+      <h3>Lỗi hay gặp</h3>
+      <ul className="prac-bad">
+        {p.mistakes.map((x, i) => (
+          <li key={i}>{x}</li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -478,9 +538,17 @@ export default function Lesson({ id, startStep, done, markDone, pathId, set, upd
               <code>{L.code}</code>
             </pre>
           </div>
-          <div className="card">
+          {L.practice && (
+            <div className="card praccard">
+              <h2>
+                <Icon n="work" size={17} /> Ứng dụng thực tế
+              </h2>
+              <Practice p={L.practice} />
+            </div>
+          )}
+          <div className="card quizcard">
             <h2>
-              <Icon n="quiz" size={17} /> Kiểm tra nhanh
+              <Icon n="quiz" size={17} /> Ôn tập {L.quiz.length} câu
             </h2>
             <Quiz key={id} quiz={L.quiz} />
           </div>

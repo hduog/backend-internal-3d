@@ -273,7 +273,7 @@ consumer.acknowledge(record, AcknowledgeType.ACCEPT);   // hoặc RELEASE, REJEC
     },
     {
       q: 'Một việc xử lý lâu hơn max.poll.interval.ms. Chuyện gì xảy ra?',
-      a: ['Kafka bỏ qua việc đó', 'Consumer bị coi là chết, rebalance, việc có thể bị làm lại', 'Kafka tự tăng thời hạn'],
+      a: ['Kafka bỏ qua việc đó và giao việc tiếp theo', 'Bị coi là chết, rebalance, việc có thể làm lại', 'Kafka tự gia hạn thêm cho việc đang chạy'],
       k: 1,
       why: 'Partition chuyển sang consumer khác và bắt đầu lại từ offset đã commit.',
     },

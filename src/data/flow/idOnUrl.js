@@ -217,19 +217,19 @@ BF.EXISTS order_ids 0000ff   # 0 = chắc chắn không có`,
   quiz: [
     {
       q: 'Đổi ID tự tăng sang UUID có sửa được lỗi IDOR không?',
-      a: ['Có, hoàn toàn', 'Chỉ khi dùng HTTPS', 'Không, phải kiểm tra chủ sở hữu ở mọi truy vấn'],
+      a: ['Có, vì UUID gần như không thể đoán được', 'Chỉ khi chạy kèm HTTPS và có rate limit', 'Không, vẫn phải kiểm tra chủ sở hữu'],
       k: 2,
       why: 'UUID chỉ khó đoán hơn. Ai có được UUID mà API không kiểm quyền thì vẫn đọc được.',
     },
     {
       q: 'Vì sao nên trả 404 thay vì 403 khi đơn không phải của người gọi?',
-      a: ['Để người ngoài không biết đơn đó có tồn tại', '404 nhanh hơn', 'Trình duyệt không hiểu 403'],
+      a: ['Để người ngoài không biết đơn đó có tồn tại', 'Vì 404 được cache nên trả nhanh hơn', 'Vì trình duyệt không hiển thị được 403'],
       k: 0,
       why: '403 xác nhận rằng đơn có thật, giúp kẻ dò biết ID nào đáng thử.',
     },
     {
       q: 'Kẻ xấu gửi ID ngẫu nhiên mỗi lần. Cách nào chặn tốt nhất?',
-      a: ['Tăng thời hạn cache', 'Bloom filter loại ngay ID chắc chắn không có', 'Cache kết quả rỗng 60 giây'],
+      a: ['Tăng thời hạn cache cho mọi đơn lên vài giờ', 'Bloom filter loại ngay ID chắc chắn không có', 'Cache kết quả rỗng trong 60 giây cho mỗi ID'],
       k: 1,
       why: 'ID ngẫu nhiên không bao giờ lặp lại nên cache kết quả rỗng không giúp được.',
     },

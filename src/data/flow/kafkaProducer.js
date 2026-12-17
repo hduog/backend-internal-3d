@@ -346,7 +346,7 @@ producer.send(new ProducerRecord<>("orders", order.getId(), event));`,
   quiz: [
     {
       q: 'Muốn mọi sự kiện của cùng một đơn hàng giữ đúng thứ tự, làm gì?',
-      a: ['Dùng mã đơn hàng làm key', 'Tăng linger.ms', 'Tắt gom lô'],
+      a: ['Dùng mã đơn hàng làm key', 'Tăng linger.ms lên 100 mili giây', 'Tắt gom lô ở phía producer'],
       k: 0,
       why: 'Cùng key thì vào cùng partition, mà Kafka chỉ giữ thứ tự trong một partition.',
     },
@@ -358,7 +358,7 @@ producer.send(new ProducerRecord<>("orders", order.getId(), event));`,
     },
     {
       q: 'Code ghi database xong rồi gọi send, và ứng dụng chết ngay giữa hai bước. Hậu quả?',
-      a: ['Không sao, Kafka tự đồng bộ', 'Database có dữ liệu nhưng không có sự kiện', 'Database tự rollback'],
+      a: ['Không sao, Kafka tự đồng bộ lại sau đó', 'Database có dữ liệu mà không có sự kiện', 'Database tự rollback giao dịch vừa ghi'],
       k: 1,
       why: 'Đây là lỗi ghi hai nơi. CDC hoặc mẫu outbox giải quyết bằng cách chỉ ghi vào database.',
     },

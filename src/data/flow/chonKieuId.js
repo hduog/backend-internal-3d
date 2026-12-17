@@ -215,19 +215,19 @@ WHERE name = 'index_page_splits';`,
   quiz: [
     {
       q: 'Vì sao UUIDv4 làm khoá chính InnoDB khiến việc ghi chậm dần khi bảng lớn?',
-      a: ['UUID không đánh index được', 'Giá trị ngẫu nhiên làm ghi rải khắp các trang, gây page split và đọc đĩa', 'MySQL không hỗ trợ kiểu UUID'],
+      a: ['UUID dài 36 ký tự nên mỗi lần so sánh khoá tốn CPU gấp nhiều lần', 'Giá trị ngẫu nhiên làm ghi rải khắp các trang, gây page split và đọc đĩa', 'InnoDB phải khoá cả bảng mỗi lần chèn khoá không theo thứ tự'],
       k: 1,
       why: 'Mỗi lần ghi chạm một trang ngẫu nhiên. Bảng lớn hơn RAM thì trang đó thường không có sẵn trong buffer pool.',
     },
     {
       q: 'Hai máy Snowflake bị cấp trùng mã máy cùng sinh ID trong một mili giây thì sao?',
-      a: ['Có thể sinh ra ID trùng', 'Database tự sửa lại', 'Không sao vì đã có số thứ tự'],
+      a: ['Có thể sinh ra ID trùng', 'Database tự phát hiện và sửa lại cho khỏi trùng', 'Không sao vì phần số thứ tự đã đủ phân biệt hai máy'],
       k: 0,
       why: 'Số thứ tự chỉ duy nhất trong một máy. Hai máy cùng mã có thể đếm ra cùng một số.',
     },
     {
       q: 'Dịch vụ của bạn chạy trên nhiều máy và cần tự sinh ID mà không hỏi database. Chọn kiểu nào là hợp lý nhất?',
-      a: ['UUIDv4', 'UUIDv7 hoặc ULID', 'BIGINT tự tăng'],
+      a: ['UUIDv4 sinh ở ứng dụng', 'UUIDv7 hoặc ULID', 'BIGINT tự tăng của database'],
       k: 1,
       why: 'UUIDv7 và ULID sinh được ở bất kỳ đâu, mà phần thời gian đứng đầu giữ cho việc ghi gần như tuần tự.',
     },

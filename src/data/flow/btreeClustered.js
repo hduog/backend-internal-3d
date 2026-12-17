@@ -192,19 +192,19 @@ OPTIMIZE TABLE orders;   -- dựng lại bảng, chạy ngoài giờ cao điểm
   quiz: [
     {
       q: 'Trong InnoDB, dữ liệu của một dòng nằm ở đâu?',
-      a: ['Trong trang lá của clustered index', 'Trong một file heap riêng', 'Chỉ trong buffer pool, không ghi đĩa'],
+      a: ['Trong trang lá của clustered index', 'Trong một file heap riêng, index chỉ trỏ tới', 'Chỉ trong buffer pool, ghi đĩa khi tắt máy'],
       k: 0,
       why: 'InnoDB tổ chức bảng theo khoá chính, nên dòng nằm trong trang lá của cây khoá chính.',
     },
     {
       q: 'Change buffer KHÔNG dùng cho loại index nào?',
-      a: ['Index phụ thường', 'Index unique và khoá chính', 'Mọi loại index'],
+      a: ['Index phụ thường không unique', 'Index unique và khoá chính', 'Index trên cột kiểu chuỗi'],
       k: 1,
       why: 'Index unique phải đọc trang để kiểm tra trùng, nên không thể hoãn việc đọc.',
     },
     {
       q: 'Tìm theo cột email có index phụ, InnoDB phải làm gì để lấy cả dòng?',
-      a: ['Đọc thẳng dòng từ index phụ', 'Tìm id trong index phụ, rồi tra tiếp cây khoá chính', 'Quét toàn bảng'],
+      a: ['Đọc thẳng cả dòng vì index phụ lưu đủ các cột', 'Tìm id trong index phụ, rồi tra tiếp cây khoá chính', 'Quét toàn bảng rồi so email với từng dòng'],
       k: 1,
       why: 'Lá của index phụ chỉ chứa giá trị cột và khoá chính, nên phải tra thêm cây khoá chính.',
     },

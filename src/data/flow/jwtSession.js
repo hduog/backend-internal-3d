@@ -228,19 +228,19 @@ Set-Cookie: sid=9f2c…; HttpOnly; Secure; SameSite=Lax; Path=/`,
   quiz: [
     {
       q: 'Điểm yếu lớn nhất của JWT không lưu trạng thái là gì?',
-      a: ['Không ký được', 'Khó thu hồi trước khi hết hạn', 'Không chứa được user id'],
+      a: ['Không ký được bằng khoá bí mật', 'Khó thu hồi trước khi hết hạn', 'Không chứa được user id'],
       k: 1,
       why: 'Server không lưu gì nên không có chỗ để đánh dấu token bị huỷ.',
     },
     {
       q: 'Phần nội dung của JWT có bí mật không?',
-      a: ['Có, đã mã hoá', 'Chỉ bí mật khi dùng HTTPS', 'Không, chỉ là base64, ai cầm token cũng đọc được'],
+      a: ['Có, phần nội dung đã được mã hoá AES', 'Chỉ bí mật khi token được gửi qua HTTPS', 'Không, chỉ là base64, ai cũng đọc được'],
       k: 2,
       why: 'Chữ ký chỉ chống sửa, không chống đọc.',
     },
     {
       q: 'Vì sao TTL của khoá thu hồi trong Redis nên bằng thời gian còn lại của token?',
-      a: ['Để Redis tự dọn khi token đằng nào cũng hết hạn', 'Để token sống lâu hơn', 'Để mã hoá mật khẩu'],
+      a: ['Để Redis tự dọn khi token đằng nào cũng hết hạn', 'Để token bị chặn sống lâu hơn trong Redis', 'Để Redis nhớ mọi token đã từng cấp'],
       k: 0,
       why: 'Sau khi token hết hạn thì không cần nhớ nó nữa.',
     },

@@ -279,19 +279,19 @@ WHERE status = 'running'
   quiz: [
     {
       q: 'Vì sao không nên chạy việc xuất báo cáo hai phút ngay trong request?',
-      a: ['Load balancer cắt kết nối, người dùng bấm lại, server chạy trùng và cạn kết nối', 'Vì request không đọc được database', 'Vì trình duyệt không nhận được file lớn'],
+      a: ['Bị cắt kết nối, người dùng bấm lại, chạy trùng', 'Trong request không giữ được kết nối database', 'Trình duyệt không tải được file lớn qua HTTP'],
       k: 0,
       why: 'Request dài bị cắt giữa chừng, nhưng server vẫn làm, và mỗi lần bấm lại giữ thêm một luồng và một kết nối.',
     },
     {
       q: 'FOR UPDATE SKIP LOCKED giúp gì?',
-      a: ['Ghi nhanh hơn', 'Hai worker không nhận trùng một việc, và không phải chờ nhau', 'Tự xoá việc cũ'],
+      a: ['Ghi nhanh hơn vì database bỏ qua khoá dòng', 'Worker không nhận trùng việc và không chờ nhau', 'Tự xoá các việc đã quá hạn ra khỏi bảng'],
       k: 1,
       why: 'Dòng đang bị worker khác khoá sẽ bị bỏ qua thay vì phải chờ.',
     },
     {
       q: 'Reaper dựa vào gì để biết worker đã chết?',
-      a: ['CPU của worker', 'Số dòng trong bảng', 'Heartbeat của việc đó đã cũ quá ngưỡng'],
+      a: ['CPU của máy worker tụt về 0 phần trăm', 'Số dòng pending trong bảng tăng đột ngột', 'Heartbeat của việc đã cũ quá ngưỡng'],
       k: 2,
       why: 'Worker còn sống thì heartbeat luôn được cập nhật đều đặn.',
     },

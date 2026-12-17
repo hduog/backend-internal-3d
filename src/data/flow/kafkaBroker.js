@@ -328,19 +328,19 @@ kafka-topics.sh --bootstrap-server localhost:9092 --describe --under-min-isr-par
   quiz: [
     {
       q: 'Vì sao Kafka nhanh dù ghi xuống đĩa?',
-      a: ['Ghi nối đuôi tuần tự và dựa vào page cache của hệ điều hành', 'Không bao giờ ghi đĩa', 'Bắt buộc dùng SSD'],
+      a: ['Ghi nối đuôi tuần tự và dựa vào page cache', 'Giữ mọi dữ liệu trong RAM, không ghi đĩa', 'Bắt buộc chạy trên ổ SSD tốc độ rất cao'],
       k: 0,
       why: 'Ghi tuần tự rẻ, dữ liệu mới thường còn trong RAM, và zero-copy đưa thẳng ra mạng.',
     },
     {
       q: 'Replication factor 3, min.insync.replicas=2, acks=all. ISR chỉ còn 1 máy thì sao?',
-      a: ['Producer nhận lỗi không đủ bản sao, Kafka không ghi', 'Vẫn ghi bình thường', 'Kafka tự thêm broker'],
+      a: ['Producer nhận lỗi, Kafka không ghi', 'Vẫn ghi bình thường vào leader còn lại', 'Kafka tự thêm một broker mới vào ISR'],
       k: 0,
       why: 'Kafka từ chối ghi để giữ cam kết: đã báo xong là nằm trên ít nhất hai máy.',
     },
     {
       q: 'Đã đặt acks=all nhưng để min.insync.replicas mặc định. Rủi ro là gì?',
-      a: ['Không có rủi ro gì', 'Khi ISR chỉ còn leader, dữ liệu được báo xong dù chỉ nằm trên một máy', 'Producer không bao giờ ghi được'],
+      a: ['Không có rủi ro vì acks=all đã đủ an toàn', 'ISR chỉ còn leader vẫn báo ghi xong', 'Producer sẽ không bao giờ ghi được bản nào'],
       k: 1,
       why: 'Mặc định là 1, nên acks=all chỉ chờ đúng một máy khi các follower đã tụt lại.',
     },
