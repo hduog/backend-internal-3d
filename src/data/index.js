@@ -1,0 +1,63 @@
+import { dbLessons } from './lessons1.js';
+import { moreLessons } from './lessons2.js';
+
+export const SOURCE = {
+  title: 'Backend Internal: kiến thức phỏng vấn và production mà 2 năm đi làm chưa chắc dạy bạn',
+  author: 'ZemIT',
+  url: 'https://zemit.substack.com/p/backend-internal-kien-thuc-phong',
+};
+
+export const MODULES = {
+  db: { name: 'Cơ sở dữ liệu', color: 'brown' },
+  sec: { name: 'Bảo mật và API', color: 'mag' },
+  job: { name: 'Xử lý nền', color: 'blue' },
+  kafka: { name: 'Kafka', color: 'teal' },
+};
+
+export const LESSONS = [...dbLessons, ...moreLessons];
+export const byId = Object.fromEntries(LESSONS.map((l) => [l.id, l]));
+
+// Lộ trình theo ý tưởng ba nhóm người đọc của bài gốc; thứ tự do trang này sắp.
+export const PATHS = [
+  {
+    id: 'moi-ra-truong',
+    name: 'Mới ra trường',
+    note: 'Bắt đầu từ những lỗi hay gặp trong API, rồi tới index và việc chạy nền.',
+    ids: ['jwt-session', 'id-tren-url', 'chon-kieu-id', 'btree-clustered', 'index-mysql', 'sync-sang-async', 'export-5-trieu-dong'],
+  },
+  {
+    id: 'di-lam-1-2-nam',
+    name: 'Đi làm 1–2 năm',
+    note: 'Đi sâu vào database bạn dùng hằng ngày, xử lý dữ liệu lớn, rồi Kafka.',
+    ids: ['chon-kieu-id', 'btree-clustered', 'index-mysql', 'index-postgres', 'sync-sang-async', 'export-5-trieu-dong', 'kafka-broker', 'kafka-producer', 'kafka-work-queue'],
+  },
+  {
+    id: 'hieu-ben-duoi',
+    name: 'Muốn hiểu bên dưới',
+    note: 'Cấu trúc lưu trữ của MySQL và PostgreSQL, rồi Kafka từ broker trở ra.',
+    ids: ['btree-clustered', 'heap-vacuum', 'chon-kieu-id', 'index-postgres', 'kafka-broker', 'kafka-producer', 'kafka-work-queue'],
+  },
+];
+
+export const UPCOMING = [
+  { g: 'Khoá và giao dịch', items: ['Deadlock với một bản ghi: gap lock, READ COMMITTED', 'Optimistic và pessimistic lock', 'PostgreSQL khoá gì khi UPDATE: xmax, row lock, khoá ngoại', 'Long transaction và chuỗi chờ MDL lock', 'Isolation level'] },
+  { g: 'Vận hành database', items: ['WAL và replication', 'Online DDL: gh-ost, pt-osc', 'Sau khi index đã đúng: hash join, N+1, bulk insert', 'File nội bộ của MySQL và PostgreSQL', 'Migration và khoá ngoại'] },
+  { g: 'Redis và ứng dụng', items: ['Lua script trong Redis', 'Chặn spam trên Redis Cluster', 'OOM từ đoạn code tưởng vô hại', 'Pattern đơn hàng và bán vé', 'Fulltext và Elasticsearch', 'Phân trang không xác định thứ tự'] },
+  { g: 'Kafka nâng cao', items: ['Kafka consumer', 'Kafka Streams', 'Outbox và exactly-once'] },
+  { g: 'Token và đồng thời', items: ['Refresh token rotation', 'Lưu token phía client', 'Thread, green thread, event loop', 'Blocking và non-blocking I/O, backpressure'] },
+];
+
+// Trạng thái tích luỹ của cảnh sau từng bước
+export function states(L) {
+  let cur = {};
+  L.objs.forEach((o) => (cur[o.id] = { p: o.p, d: o.d, c: o.c, o: o.o ?? 1, t: o.t || '' }));
+  return L.steps.map((s) => {
+    const nx = {};
+    for (const k in cur) nx[k] = { ...cur[k] };
+    for (const k in s.set || {}) if (nx[k]) Object.assign(nx[k], s.set[k]);
+    cur = nx;
+    return nx;
+  });
+}
+
+export const mapOf = (L) => L.map;
