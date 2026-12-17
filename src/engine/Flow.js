@@ -491,7 +491,10 @@ export class Flow {
     }
     if (s.b) {
       const bw = s.b.length * 7 + 16;
-      const bx = sz.w / 2 - bw / 2 + 6, by = -sz.h / 2 - 4;
+      let bx = sz.w / 2 - bw / 2 + 6;
+      const by = -sz.h / 2 - 4;
+      // nhãn dài trên hình hẹp: đẩy sang phải cho khỏi đè dấu ✓/✕ ở góc trái
+      if (s.st === 'bad' || s.st === 'ok') bx = Math.max(bx, -sz.w / 2 + 16 + bw / 2);
       el('rect', { x: bx - bw / 2, y: by - 11, width: bw, height: 22, rx: 11, fill: tone || 'var(--ink)' }, g);
       txt(g, bx, by + 4, s.b, 'fl-badge', { 'text-anchor': 'middle' });
     }
