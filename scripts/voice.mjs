@@ -208,7 +208,7 @@ for (const L of lessons) {
         break;
       } catch (e) {
         if (e.status === 401) die(`Khoá API bị từ chối khi tạo giọng (401): ${(e.body || '').slice(0, 220)}`);
-        if (e.status === 402 || /quota|credits/i.test(e.body || '')) die('Tài khoản ElevenLabs đã hết credit hoặc cần gói trả phí cho việc này. Những cảnh đã tạo vẫn được giữ.');
+        if (e.status === 402 || /quota|credits/i.test(e.body || '')) die(`ElevenLabs từ chối (${e.status}), những cảnh đã tạo vẫn được giữ. Chi tiết: ${(e.body || '').slice(0, 300)}`);
         if (tryNo >= 3 || (e.status && e.status < 429)) die(e.message);
         await new Promise((ok) => setTimeout(ok, 2000 * tryNo));
       }
